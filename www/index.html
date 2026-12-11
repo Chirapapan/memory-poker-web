@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Memory Poker</title>
+<meta name="description" content="Remember the cards. Build the best poker hand. How far can you go?">
+<meta name="theme-color" content="#FBF6EE">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Memory Poker">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+  :root{
+    --paper:#FBF6EE; --ink:#4A3F55; --soft:#8A7F92;
+    --peach:#F6C6A8; --mint:#BFE3C8; --lav:#CDBEEB; --butter:#F7E3A1; --sky:#B9D8F2; --pink:#F4B9C9;
+    --good:#5FB884; --bad:#EE8C8C; --gold:#E9B949; --red:#D9606E; --felt:#CFE8D6;
+    --back:#CDBEEB;
+    --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+    --font:ui-rounded,'SF Pro Rounded','Nunito','Fredoka','Varela Round','Quicksand',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+  html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:var(--font);overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+  body{background:radial-gradient(circle at 15% 10%, #fff8 0 18%, transparent 40%),radial-gradient(circle at 85% 90%, #CDBEEB33 0 20%, transparent 45%),var(--paper);transition:background .4s}
+  body.bonus{background:radial-gradient(circle at 50% 30%, #FFF4C9 0 30%, #F7E3A1 100%)}
+  #app{position:relative;max-width:480px;height:100%;margin:0 auto;overflow:hidden}
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;padding:calc(12px + var(--st)) 14px calc(16px + var(--sb))}
+  .screen.on{display:flex;animation:fadeIn .25s ease-out}
+  @keyframes fadeIn{from{opacity:0}}
+  button{font-family:inherit;color:var(--ink);border:0;cursor:pointer}
+  .btn{background:#fff;border-radius:18px;padding:14px 18px;font-size:19px;font-weight:700;box-shadow:0 4px 0 #0000001a,0 0 0 2px #4A3F5514 inset;transition:transform .08s,box-shadow .08s}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0000001a}
+  .btn.primary{background:var(--peach)} .btn.mint{background:var(--mint)} .btn.lav{background:var(--lav)} .btn.butter{background:var(--butter)}
+  .btn.ghost{background:transparent;box-shadow:none;color:var(--soft);font-weight:600}
+  .btn.danger{background:#fff;color:var(--red)}
+  .btn:disabled{opacity:.45}
+  .iconbtn{width:40px;height:40px;flex:0 0 40px;border-radius:50%;background:#fff;font-size:17px;font-weight:700;box-shadow:0 3px 0 #0000001a;color:var(--soft);display:flex;align-items:center;justify-content:center;padding:0}
+  .iconbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #0000001a}
+
+  /* Home */
+  .homeTop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .homeTop .grp{display:flex;gap:8px}
+  .coins{background:#fff;border-radius:99px;padding:7px 14px;font-weight:700;box-shadow:0 2px 0 #0000000f}
+  .logo{text-align:center;margin-top:14px}
+  .logo h1{margin:0;font-size:42px;line-height:1;font-weight:800;letter-spacing:-.5px}
+  .logo p{margin:8px 0 0;color:var(--soft);font-size:15px;font-weight:500}
+  .fan{flex:1;position:relative;min-height:120px}
+  .fan .pc{position:absolute;left:50%;top:50%;width:62px;animation:float 4s ease-in-out infinite}
+  @keyframes float{50%{margin-top:-6px}}
+  .rank{background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 3px 0 #0000000f;margin-bottom:10px}
+  .rank .row{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);font-weight:600}
+  .rank .row b{color:var(--ink);font-size:18px}
+  .bar{height:12px;background:#F1E9DC;border-radius:99px;overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--sky));border-radius:99px;width:0;transition:width .6s}
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .modebtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px}
+  .modebtn b{font-size:20px}
+  .modebtn small{font-size:12.5px;font-weight:500;opacity:.8}
+  .modebtn small.mb{font-weight:700;opacity:1;margin-top:2px}
+  .pill.mult{background:var(--lav)}
+  .danger{font-size:13px;font-weight:700;color:var(--soft);letter-spacing:0}
+  .pct{font-size:13px;color:var(--soft);font-weight:600}
+  /* Score bar: where this pick landed, 0-100, with the red bust zone */
+  .scorebar{display:none;margin:8px 2px 0}
+  .score-mode .scorebar{display:block}
+  .track{position:relative;height:12px;background:#fff;border-radius:99px;box-shadow:inset 0 0 0 2px #4A3F5512}
+  .track .fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:linear-gradient(90deg,var(--butter),var(--mint));transition:width .7s cubic-bezier(.2,.8,.3,1)}
+  .track .zone{position:absolute;left:0;top:0;bottom:0;transition:width .6s;border-radius:99px 0 0 99px;background:repeating-linear-gradient(45deg,var(--bad) 0 4px,#E57A7A 4px 8px)}
+  .track .mark{position:absolute;top:50%;left:0;transform:translate(-50%,-50%) scale(.6);min-width:32px;height:22px;padding:0 7px;border-radius:99px;background:var(--ink);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;opacity:0;box-shadow:0 2px 0 #0002;transition:left .7s cubic-bezier(.2,.8,.3,1),transform .25s,opacity .2s}
+  .track .mark.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .track .mark.bust{background:var(--red)} .track .mark.perfect{background:var(--good)}
+  .sbl{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:#5f7a66;margin-top:4px}
+  .sbl .bz{color:var(--red)}
+  .sheet .scorebar{display:block;margin:14px 4px 6px}
+
+  /* Cards */
+  .pc{aspect-ratio:5/7;perspective:600px;position:relative;transition:transform .15s}
+  .pc .in{position:absolute;inset:0;transition:transform .45s cubic-bezier(.3,.7,.3,1.2);transform-style:preserve-3d}
+  .pc.down .in{transform:rotateY(180deg)}
+  .pc .f,.pc .b{position:absolute;inset:0;border-radius:12%/9%;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 3px 0 #0000001c}
+  .pc .f{background:#fff;box-shadow:0 3px 0 #0000001c,0 0 0 2px #4A3F5512 inset;overflow:hidden}
+  .pc .f .r{position:absolute;left:10%;top:5%;font-weight:800;line-height:1;font-size:var(--fs,22px)}
+  .pc .f .s1{position:absolute;left:10%;top:calc(5% + var(--fs,22px));font-size:calc(var(--fs,22px)*.8);line-height:1}
+  .pc .f .sc{position:absolute;right:8%;bottom:4%;font-size:calc(var(--fs,22px)*1.9);line-height:1;opacity:.9}
+  .pc.red .f{color:var(--red)}
+  .pc .b{transform:rotateY(180deg);background:repeating-linear-gradient(45deg,#ffffff55 0 6px,transparent 6px 12px),repeating-linear-gradient(-45deg,#ffffff40 0 6px,transparent 6px 12px),var(--back);box-shadow:0 3px 0 #0000001c,0 0 0 4px #fff inset}
+  body.bonus .pc .b{background:repeating-linear-gradient(45deg,#ffffff66 0 6px,transparent 6px 12px),#E9B949}
+  .pc .b::after{content:'?';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:calc(var(--fs,22px)*1.4);opacity:.9}
+  body.bonus .pc .b::after{content:'★'}
+  .pc.sel .b,.pc.sel .f{box-shadow:0 0 0 4px var(--gold),0 6px 0 #0000001c}
+  .pc.sel{transform:translateY(-6px)}
+  .pc.best .f{box-shadow:0 0 0 4px var(--good),0 3px 0 #0000001c}
+  .pc.used .f{box-shadow:0 0 0 4px var(--gold),0 3px 0 #0000001c}
+  .pc.win .f{box-shadow:0 0 0 4px var(--good),0 0 18px #5FB88488,0 3px 0 #0000001c}
+  .pc.peek .f{box-shadow:0 0 0 4px var(--sky),0 3px 0 #0000001c}
+  .pc.dim{opacity:.4}
+  .pc.slot .f{background:#ffffff80;box-shadow:0 0 0 2px #4A3F5522 inset;border:2px dashed #4A3F5530}
+  .deal{animation:deal .35s ease-out backwards}
+  @keyframes deal{from{transform:translateY(-30px) scale(.8);opacity:0}}
+  .shake{animation:shake .4s}
+  @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+  /* Game */
+  .hud{display:flex;align-items:center;gap:6px}
+  .pill{background:#fff;border-radius:999px;padding:6px 11px;font-weight:700;font-size:16px;box-shadow:0 2px 0 #0000000f;white-space:nowrap;transition:transform .15s,background .2s}
+  .pill.hot{background:var(--mint)} .pill.fire{background:var(--good);color:#fff}
+  .pill.bump{transform:scale(1.18)}
+  .hearts{flex:1;font-size:18px;letter-spacing:1px;white-space:nowrap;overflow:hidden}
+  .sub{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:13px;font-weight:600;color:var(--soft)}
+  .meter{display:flex;align-items:center;gap:4px}
+  .meter i{font-style:normal;font-size:15px;filter:grayscale(1);opacity:.35;transition:all .2s}
+  .meter i.on{filter:none;opacity:1}
+  .stagepips{display:flex;gap:3px}
+  .stagepips i{width:9px;height:9px;border-radius:50%;background:#4A3F5520;display:block;transition:background .2s}
+  .stagepips i.on{background:var(--ink)}
+  .timebar{height:10px;background:#fff;border-radius:99px;margin:8px 0 2px;overflow:hidden;box-shadow:0 0 0 2px #4A3F5510 inset}
+  .timebar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--lav),var(--sky));border-radius:99px}
+  .timebar i.pick{background:linear-gradient(90deg,var(--mint),var(--butter))}
+  .timebar i.low{background:linear-gradient(90deg,var(--pink),var(--bad))}
+  .phase{text-align:center;font-size:17px;font-weight:700;margin:6px 0 6px;min-height:22px}
+  .phase span{color:var(--soft);font-weight:500}
+  .table{background:var(--felt);border-radius:22px;padding:10px 12px 12px;box-shadow:0 0 0 2px #4A3F5510 inset;transition:box-shadow .3s}
+  .table.glow{box-shadow:0 0 0 3px var(--good) inset,0 0 20px #5FB88466}
+  .table .lbl{display:flex;justify-content:space-between;font-size:12px;color:#5f7a66;margin:0 2px 6px;font-weight:700}
+  .hand{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+  .handname{text-align:center;font-weight:800;font-size:19px;min-height:24px;margin-top:6px}
+  .stage{flex:1;min-height:0;position:relative;margin-top:10px}
+  #grid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;gap:10px}
+  .actions{display:flex;gap:10px;margin-top:10px}
+  .actions .btn{flex:1;min-width:0;white-space:nowrap}
+  .actions .btn.peekbtn{flex:0 0 auto;background:var(--sky)}
+  .pop{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-weight:800;font-size:30px;pointer-events:none;white-space:nowrap;text-shadow:0 2px 0 #fff,0 0 12px #fff;animation:pop 1.3s ease-out forwards;z-index:9}
+  .pop.sub2{font-size:19px}
+  .pop{background:#fff;padding:4px 16px;border-radius:99px;box-shadow:0 4px 14px #4A3F5526;text-shadow:none!important}
+  @keyframes pop{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}20%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1;transform:translate(-50%,-80%)}100%{opacity:0;transform:translate(-50%,-130%)}}
+  .banner{position:absolute;left:50%;top:calc(var(--st) + 205px);transform:translate(-50%,-50%);background:var(--ink);color:#fff;border-radius:20px;padding:12px 24px;font-size:26px;font-weight:800;white-space:nowrap;z-index:12;animation:banner 1.8s ease-out forwards;pointer-events:none;text-align:center}
+  .banner small{display:block;font-size:14px;font-weight:500;opacity:.85}
+  .banner.gold{background:var(--gold);color:var(--ink)}
+  @keyframes banner{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%)}}
+  .confetti{position:absolute;width:10px;height:14px;border-radius:3px;z-index:30;pointer-events:none;animation:conf 1.3s cubic-bezier(.2,.6,.4,1) forwards}
+  @keyframes conf{from{transform:translate(0,0) rotate(0);opacity:1}to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+  .paused #grid,.paused .table{filter:blur(14px)}
+  .pairs-mode #hand{display:none}
+  .bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 6px}
+  .bbtn{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;padding:0}
+  .bcirc{position:relative;width:84px;height:84px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:0 5px 14px #4A3F5522;transition:transform .12s,box-shadow .15s,background .15s}
+  .bbtn:active .bcirc{transform:scale(.94)}
+  .bbtn.on .bcirc{background:var(--butter);box-shadow:0 0 0 4px var(--gold),0 5px 14px #4A3F5522}
+  .badge{position:absolute;top:-4px;right:-6px;min-width:30px;height:26px;padding:0 8px;border-radius:99px;background:#E5484D;color:#fff;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 #0002}
+  .badge.ad{background:#22B35E;font-size:13px}
+  .bbtn b{font-size:14px}
+  .bbtn small{font-size:11.5px;color:var(--soft);text-align:center;line-height:1.25;max-width:110px}
+  .bbtn .state{font-size:12px;font-weight:800;color:#B07D12;min-height:15px}
+  .boost{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 12px;margin-top:10px;box-shadow:0 3px 0 #0000001a;width:100%;text-align:left}
+  .boost.on{background:var(--butter);box-shadow:0 0 0 3px var(--gold) inset,0 3px 0 #0000001a}
+  .boost.none{opacity:.6}
+  .boost .bi{font-size:28px;flex:0 0 36px;text-align:center}
+  .boost .bt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .boost .bt b{font-size:16px}
+  .boost .bt small{font-size:12.5px;color:var(--soft);line-height:1.3}
+  .boost .bt .own{font-size:12px;font-weight:700;color:var(--ink)}
+  .boost .chk{font-size:20px;flex:0 0 26px;text-align:center}
+  .adbtn{flex:0 0 auto;background:var(--sky);border-radius:12px;padding:8px 10px;font-weight:700;font-size:13px;box-shadow:0 2px 0 #0000001a}
+  .adbox{background:#4A3F55;color:#fff;border-radius:16px;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin-bottom:12px}
+  .adbox b{font-size:28px} .adbox span{font-size:12.5px;opacity:.8}
+  #adModal{z-index:30}
+  .bicons{margin-left:6px;font-size:15px;letter-spacing:1px}
+  .helpers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px auto 0;width:100%;max-width:330px}
+  .score-mode .helpers,.pairs-mode .helpers{display:none}
+  /* helper bar: round buttons with a count badge (same style as the booster screen) */
+  .hchip{position:relative;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:3px;transition:opacity .2s}
+  .hcirc{position:relative;width:54px;height:54px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px #4A3F5522;transition:background .15s,box-shadow .15s,transform .12s}
+  .hcirc i{font-style:normal;font-size:26px;line-height:1}
+  .hchip small{font-size:11px;color:var(--soft);font-weight:700}
+  .hcount{position:absolute;top:-5px;right:-8px;min-width:24px;height:22px;padding:0 6px;border-radius:99px;background:#E5484D;color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 #0002}
+  .hchip.ready .hcirc{background:var(--sky)}
+  .hchip.ready.flop .hcirc{background:var(--butter)}
+  .hchip.on .hcirc{background:var(--mint);box-shadow:0 0 0 3px var(--gold),0 4px 10px #4A3F5522}
+  .hchip.on .hcount{background:#22B35E}
+  .hchip.off{opacity:.45}
+  .hchip.empty .hcirc i{filter:grayscale(.7);opacity:.6}
+  .hchip.empty .hcount{background:#B9B2BF}
+  .hchip:active .hcirc{transform:scale(.94)}
+  .pc.folded{opacity:.18;pointer-events:none;filter:grayscale(1)}
+  .shopgrid .item small{font-size:12px;color:var(--soft);line-height:1.25}
+  .shopgrid .item .own{font-weight:700;color:var(--ink)}
+  .pc.matched .f{box-shadow:0 0 0 4px var(--good),0 3px 0 #0000001c}
+  .pc.wrong .f{box-shadow:0 0 0 4px var(--bad),0 3px 0 #0000001c}
+
+  /* Modals */
+  .modal{position:absolute;inset:0;background:#4A3F5566;display:none;align-items:flex-end;justify-content:center;z-index:20}
+  .modal.on{display:flex;animation:fadeIn .2s ease-out}
+  .modal.on .sheet{animation:up .28s cubic-bezier(.2,.8,.3,1)}
+  @keyframes up{from{transform:translateY(40px);opacity:.4}}
+  #handsModal{z-index:25}
+  .sheet{background:var(--paper);width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:22px 22px calc(24px + var(--sb));max-height:92%;overflow:auto;-webkit-overflow-scrolling:touch}
+  .sheet h2{margin:0 0 8px;font-weight:800}
+  .sheet h3{margin:12px 0 4px;font-size:16px}
+  .sheet p,.sheet li{font-size:15px;line-height:1.45}
+  .sheet ul{padding-left:20px;margin:6px 0}
+  .sheet .btn{width:100%;margin-top:10px}
+  .ranks{display:grid;grid-template-columns:1fr auto;gap:3px 12px;background:#fff;border-radius:14px;padding:10px 14px;font-size:14px}
+  .ranks span:nth-child(odd){font-weight:600}
+  .ranks span:nth-child(even){color:var(--soft);text-align:right}
+  .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 4px}
+  .scol{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+  .scol .bcirc{width:76px;height:76px;font-size:36px}
+  .scol b{font-size:15px}
+  .scol small{font-size:11.5px;color:var(--soft);line-height:1.25;min-height:29px}
+  .badge.zero{background:#B9B2BF}
+  .sbuy,.sad{width:100%;border-radius:12px;padding:8px 4px;font-weight:800;font-size:14px;box-shadow:0 2px 0 #0000001a}
+  .sbuy{background:var(--butter)} .sbuy:disabled{opacity:.45}
+  .sad:disabled{background:#D9D3DD;color:var(--soft);font-size:11.5px}
+  .sad{background:#22B35E;color:#fff;font-size:13px}
+  .sbuy:active,.sad:active{transform:translateY(2px)}
+  .shopgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .itemwrap{display:flex;flex-direction:column;gap:6px}
+  .itemwrap .item{flex:1}
+  .shopgrid .itemwrap:last-child:nth-child(odd){grid-column:1/-1}
+  .itemwrap .adbtn{width:100%;padding:7px 8px;background:#22B35E;color:#fff}
+  .item{background:#fff;border-radius:18px;padding:12px 8px;text-align:center;box-shadow:0 3px 0 #0000001a;display:flex;flex-direction:column;align-items:center;gap:3px}
+  .item:active{transform:translateY(2px)}
+  .item i{font-style:normal;font-size:30px}
+  .item b{font-size:16px}
+  .item span{font-size:13px;color:var(--soft)}
+  .item:disabled{opacity:.45}
+  .wallet{text-align:center;font-weight:700;margin-top:8px}
+  .big{font-size:56px;font-weight:800;text-align:center;line-height:1;margin:4px 0}
+  .newbest{display:none;text-align:center;margin:0 auto 4px;background:var(--gold);color:var(--ink);font-weight:800;border-radius:99px;padding:4px 14px;width:max-content;font-size:14px;animation:pulse 1s ease-in-out infinite}
+  .newbest.on{display:block}
+  @keyframes pulse{50%{transform:scale(1.07)}}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;text-align:center}
+  .grid3 div{background:#fff;border-radius:14px;padding:10px 4px}
+  .grid3 b{display:block;font-size:20px}
+  .grid3 span{font-size:12px;color:var(--soft)}
+  .rankup{background:var(--butter);border-radius:14px;padding:8px 12px;font-weight:700;text-align:center;margin-top:10px}
+
+  /* Settings */
+  .setrow{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:14px;padding:12px 14px;margin-top:8px;font-weight:600}
+  .toggle{width:52px;height:30px;border-radius:99px;background:#E6DDEC;position:relative;transition:background .2s;flex:0 0 52px}
+  .toggle::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 3px #0002;transition:left .2s}
+  .toggle.on{background:var(--good)} .toggle.on::after{left:25px}
+  .ver{text-align:center;color:var(--soft);font-size:12px;margin-top:12px}
+
+  @media (max-width:360px){.stats{gap:8px;font-size:12.5px;white-space:nowrap}.logo p br{display:none}}
+  @media (max-height:640px){.logo h1{font-size:34px}.logo{margin-top:6px}.fan{min-height:90px}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HOME -->
+  <section class="screen on" id="home">
+    <div class="homeTop">
+      <div class="grp">
+        <button class="iconbtn" id="howBtn" aria-label="How to play">?</button>
+        <button class="iconbtn" id="setBtn" aria-label="Settings">⚙</button>
+      </div>
+      <div class="coins">🪙 <span id="coinVal">0</span></div>
+      <button class="iconbtn" id="handsBtn" aria-label="Hand guide">♠</button>
+    </div>
+    <div class="logo"><h1>Memory Poker</h1><p>Remember the cards. Build the best hand. <br>How far can you go?</p></div>
+    <div class="fan" id="fan"></div>
+    <div class="rank">
+      <div class="row"><span>YOUR RANK</span><span id="rankNext"></span></div>
+      <div class="row" style="margin-top:2px"><b id="rankName">Rookie</b><span id="lifeScore"></span></div>
+      <div class="bar"><i id="rankBar"></i></div>
+    </div>
+    <div class="modes">
+      <button class="btn primary modebtn" id="playBtn"><b>🔥 Streak</b><small>3 hearts · stay perfect</small><small class="mb" id="streakBest"></small></button>
+      <button class="btn mint modebtn" id="scoreBtn"><b>📈 Score</b><small>1 life · tables grow</small><small class="mb" id="scoreBest"></small></button>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen" id="game">
+    <div class="hud">
+      <button class="iconbtn" id="pauseBtn" aria-label="Pause">❚❚</button>
+      <div class="hearts" id="hearts"></div>
+      <button class="iconbtn" id="gameHandsBtn" aria-label="Hand guide">♠</button>
+      <div class="pill" id="streakPill">🔥 0</div>
+      <div class="pill" id="coinPill">🪙 <span id="runCoins">0</span></div>
+    </div>
+    <div class="sub">
+      <span id="stageLbl">Stage 1</span>
+      <div class="stagepips" id="pips"></div>
+      <div class="meter" id="meter" title="Bonus Time meter"></div>
+    </div>
+    <div class="timebar"><i id="timeFill"></i></div>
+    <div class="phase" id="phase">&nbsp;</div>
+    <div class="table" id="tableBox">
+      <div class="lbl"><span id="tableLbl">TABLE</span><span id="scoreLbl">Score 0</span></div>
+      <div class="hand" id="hand"></div>
+      <div class="handname" id="handName">&nbsp;</div>
+      <div class="scorebar"><div class="track"><i class="fill" id="sbFill"></i><i class="zone" id="sbZone"></i><b class="mark" id="sbMark">0</b></div>
+        <div class="sbl"><span class="bz">◀ bust zone</span><span>how close to the best hand</span><span>100</span></div></div>
+    </div>
+    <div class="stage" id="stage"><div id="grid"></div></div>
+    <div class="helpers" id="helpers"></div>
+    <div class="actions" id="actions"></div>
+  </section>
+
+  <!-- HOW -->
+  <div class="modal closable" id="howModal">
+    <div class="sheet">
+      <h2>How to play</h2>
+      <ul>
+        <li><b>Memorize</b> the cards. They flip face down, then 3 table cards appear.</li>
+        <li><b>Pick 2</b> face-down cards that make the best poker hand with the table. Tap ♠ any time for the hand guide (the game pauses).</li>
+        <li><b>Perfect</b> = you found the best hand possible. Anything less costs a ❤️. You have 3. Play until they're gone!</li>
+      </ul>
+      <h3>What keeps it exciting</h3>
+      <ul>
+        <li><b>🔥 Streak = points.</b> The longer your streak, the more each perfect hand scores. A miss resets it. Coins come from the Pair Hunt bonus round.</li>
+        <li><b>⭐ Pair Hunt.</b> Get <b>5 perfect hands in a row</b> to fill the star meter (a miss empties it; with 3–4 stars, one ad keeps them, but the 🔥 streak is still lost) and start a bonus round: memorize 10 pairs, then find them in 25 seconds. Each pair = <b>1 🪙</b>, all 10 = <b>+❤️</b> (or a 🛡️ Streak shield if your hearts are full). It's separate from the main game: your streak and score stay as they are.</li>
+        <li><b>🗺 Stages.</b> Every 6 hands is a new stage. The table changes size: 4 → 6 → 9 cards, then 6 → 9 → 12 cards on every loop after, a bit faster each time.</li>
+        <li><b>🏕 Rest stop.</b> After each stage, spend coins on 3 helpers: 👁 Peek (flip one card for a second), ✋ Fold (dims cards not in the best hand) and 🛡️ Streak shield (switch it on during a hand: if you miss, your streak is kept; it's used up either way). Hearts can't be bought: earn them by playing well. No coins? Each helper can also be earned by watching an ad, at the rest stop only (ads give at most 2 Shields per run).</li>
+        <li><b>🏆 Rank.</b> Your score from every run adds up and raises your rank.</li>
+      </ul>
+      <h3>📈 Score mode</h3>
+      <ul>
+        <li><b>Every pick scores 0–100:</b> how close your hand is to the best hand on the table. The best hand type = 100; each poker rank below it costs points.</li>
+        <li><b>Tables grow:</b> 4 → 6 → 9 → 12 → 16 → 20 cards (4, 6, 8, 6, 6, then 4 hands per stage), with bigger multipliers (×1 to ×4). After that, memorize time drops 2 s per stage.</li>
+        <li><b>🚀 Boosters:</b> before each Score run, pick boosters: 🚀 Head start (×1.2 points in stages 1–3), ⏱️ +1 s memorize, ⚡ Speed ×1.5. Each once per run. Get more by watching an ad.</li>
+        <li><b>⚡ Speed bonus:</b> the share of pick time left adds up to +25% to your points (play with 80% of the time left = +20%). It multiplies your score, so it can't save a bad pick.</li>
+        <li><b>One life:</b> a pick in the red bust zone ends the run. The zone grows as the tables grow, and keeps growing after 20 cards. The longer you last, the more often big hands show up.</li>
+      </ul>
+      <button class="btn primary" id="howClose">Let's play</button>
+    </div>
+  </div>
+
+  <!-- HAND GUIDE -->
+  <div class="modal closable" id="handsModal">
+    <div class="sheet">
+      <h2>Poker hands, best to worst</h2>
+      <div class="ranks">
+        <span>Royal flush</span><span>A K Q J 10, same suit</span>
+        <span>Straight flush</span><span>5 in a row, same suit</span>
+        <span>Four of a kind</span><span>7 7 7 7</span>
+        <span>Full house</span><span>three + a pair</span>
+        <span>Flush</span><span>5 of the same suit</span>
+        <span>Straight</span><span>5 in a row</span>
+        <span>Three of a kind</span><span>9 9 9</span>
+        <span>Two pair</span><span>5 5 · J J</span>
+        <span>Pair</span><span>Q Q</span>
+        <span>High card</span><span>nothing matches</span>
+      </div>
+      <button class="btn primary" id="handsClose">Got it</button>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="modal closable" id="setModal">
+    <div class="sheet">
+      <h2>Settings</h2>
+      <div class="setrow"><span>🔊 Sound</span><button class="toggle" id="tSound" aria-label="Sound"></button></div>
+      <div class="setrow"><span>📳 Vibration</span><button class="toggle" id="tHaptic" aria-label="Vibration"></button></div>
+      <h3>Your stats</h3>
+      <div class="grid3" style="margin-top:6px">
+        <div><b id="sRuns">0</b><span>runs</span></div>
+        <div><b id="sHands">0</b><span>hands</span></div>
+        <div><b id="sRate">–</b><span>perfect rate</span></div>
+      </div>
+      <button class="btn danger" id="resetBtn">Reset all progress</button>
+      <button class="btn primary" id="setClose">Done</button>
+      <div class="ver">Memory Poker · v1.28</div>
+    </div>
+  </div>
+
+  <!-- SCORE MODE INTRO -->
+  <div class="modal" id="scoreIntro">
+    <div class="sheet">
+      <h2>📈 Score mode</h2>
+      <p style="margin:0">Every pick scores <b>0–100</b>: how close your hand is to the best hand on the table. A Pair when a Flush was possible scores low.</p>
+      <div class="scorebar"><div class="track"><i class="fill" style="width:72%"></i><i class="zone" id="introZone"></i><b class="mark on" style="left:72%">72</b></div>
+        <div class="sbl"><span class="bz">◀ bust zone</span><span>example pick</span><span>100</span></div></div>
+      <ul>
+        <li><b>Find the best hand</b> = 100, whatever hand it is. Big hands get a celebration, not extra points, so scores stay fair.</li>
+        <li><b>Tables grow</b> from 4 to 20 cards, and bigger tables multiply your points.</li>
+        <li><b>Pick fast when you're sure:</b> the time left adds up to +25% ⚡ to your points. It never saves a bad pick.</li>
+        <li><b>One life:</b> land in the red bust zone and the run is over. The zone grows as the tables grow.</li>
+      </ul>
+      <button class="btn mint" id="scoreIntroGo">Let's go</button>
+    </div>
+  </div>
+
+  <!-- BOOSTERS (before every Score run) -->
+  <div class="modal" id="boostModal">
+    <div class="sheet">
+      <h2>🚀 Boosters</h2>
+      <p style="margin:0;color:var(--soft)">Tap to use a booster this run. No boosters left? Tap ▶ to watch an ad for one.</p>
+      <div class="bgrid" id="boostList"></div>
+      <button class="btn mint" id="boostGo">Start run ▶</button>
+      <button class="btn ghost" id="boostBack">Back</button>
+    </div>
+  </div>
+
+  <!-- AD (placeholder until an ad service is connected in the app build) -->
+  <div class="modal" id="adModal">
+    <div class="sheet adsheet">
+      <div class="adbox"><b>Ad</b><span>placeholder · a real ad plays here in the app</span></div>
+      <h2 id="adTitle" style="text-align:center">Ad playing…</h2>
+      <div class="timebar"><i id="adFill"></i></div>
+      <button class="btn primary" id="adDone" disabled>Collect</button>
+      <button class="btn ghost" id="adCancel">Cancel (no reward)</button>
+    </div>
+  </div>
+
+  <!-- CONTINUE A SAVED STREAK RUN -->
+  <div class="modal" id="contModal">
+    <div class="sheet">
+      <h2>🔥 Continue your run?</h2>
+      <p id="contNote" style="margin:0;font-weight:700"></p>
+      <p id="contWarn" style="margin:6px 0 0;color:var(--red);font-size:14px"></p>
+      <button class="btn primary" id="contGo">▶ Continue</button>
+      <button class="btn lav" id="contNew">Start a new run</button>
+      <button class="btn ghost" id="contLater">Not now</button>
+    </div>
+  </div>
+
+  <!-- PAUSE -->
+  <div class="modal" id="pauseModal">
+    <div class="sheet">
+      <h2>⏸ Paused</h2>
+      <p style="margin:0;color:var(--soft)">The cards are hidden while paused.</p>
+      <button class="btn primary" id="resumeBtn">▶ Keep playing</button>
+      <button class="btn ghost" id="guideBtn2">Hand guide</button>
+      <button class="btn lav" id="endRunBtn">End run (keep score & coins)</button>
+    </div>
+  </div>
+
+  <!-- REST STOP -->
+  <div class="modal" id="restModal">
+    <div class="sheet">
+      <h2 id="restTitle">🏕 Stage cleared!</h2>
+      <p id="restNote" style="margin:0;color:var(--soft)"></p>
+      <div class="wallet" id="wallet"></div>
+      <div class="shopgrid" id="shop"></div>
+      <button class="btn primary" id="restGo">Next stage ▶</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="modal" id="endModal">
+    <div class="sheet">
+      <h2 id="endTitle" style="text-align:center">Out of hearts</h2>
+      <div class="newbest" id="newBest">🏆 New best run!</div>
+      <div class="big" id="endScore">0</div>
+      <p style="text-align:center;margin:0;color:var(--soft)">score this run</p>
+      <div class="grid3">
+        <div><b id="endStage">1</b><span>stage reached</span></div>
+        <div><b id="endStreak">0</b><span id="endL2">best streak</span></div>
+        <div><b id="endCoins">0</b><span id="endL3">🪙 earned</span></div>
+      </div>
+      <div class="grid3" style="margin-top:8px">
+        <div><b id="endPerfect">0</b><span id="endL4">perfect hands</span></div>
+        <div><b id="endBonus">0</b><span id="endL5">bonus rounds</span></div>
+        <div><b id="endBest">0</b><span>best run</span></div>
+      </div>
+      <div class="rankup" id="rankUp"></div>
+      <button class="btn primary" id="againBtn">▶ Play again</button>
+      <button class="btn ghost" id="homeBtn">Home</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const store={get(k,d){try{const v=localStorage.getItem('mp5e_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+               set(k,v){try{localStorage.setItem('mp5e_'+k,JSON.stringify(v))}catch(e){}}};
+  const R=()=>Math.random();
+  const SET={sound:store.get('sound',true),haptic:store.get('haptic',true)};
+
+  // ---------- Sound & haptics ----------
+  let actx=null;
+  function ctx(){if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();return actx}
+  // iOS only allows audio after a touch: unlock on the first one
+  window.addEventListener('pointerdown',function unlock(){if(SET.sound)ctx();window.removeEventListener('pointerdown',unlock)},{once:true});
+  function tone(f,d=0.08,type='sine',vol=0.07,delay=0){
+    if(!SET.sound) return;
+    try{const a=ctx();if(!a)return;
+      const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();
+      o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+      o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+0.02);}catch(e){}
+  }
+  function buzz(p){if(!SET.haptic)return;try{const h=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;
+    if(h){typeof p==='number'&&p<20?h.impact({style:'LIGHT'}):h.vibrate({duration:Array.isArray(p)?p[0]:p});return}
+    if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+  const sfx={flip:()=>tone(520,0.05,'triangle',0.05),pick:()=>{tone(700,0.06,'triangle',0.07);buzz(8)},
+    good:s=>{const b=1+Math.min(s,10)*0.04;tone(660*b,0.1);tone(880*b,0.12,'sine',0.08,0.09);tone(1100*b,0.16,'sine',0.07,0.18);buzz(15)},
+    ok:()=>{tone(520,0.1);tone(440,0.14,'sine',0.07,0.09)},bad:()=>{tone(220,0.22,'sawtooth',0.05);buzz([60,40,60])},
+    tick:()=>tone(900,0.03,'square',0.025),coin:()=>{tone(1300,0.05,'square',0.03);tone(1700,0.07,'square',0.03,0.05)},
+    fanfare:()=>{[523,659,784,1046].forEach((f,i)=>tone(f,0.14,'triangle',0.07,i*0.09));buzz([30,50,30])},
+    heart:()=>{tone(660,0.1);tone(990,0.14,'sine',0.06,0.1)}};
+
+  // ---------- Cards ----------
+  const SUITS=['♠','♥','♦','♣'], RL={11:'J',12:'Q',13:'K',14:'A'}, rl=r=>RL[r]||String(r);
+  const CATS=['High card','Pair','Two pair','Three of a kind','Straight','Flush','Full house','Four of a kind','Straight flush','Royal flush'];
+  function newDeck(){const d=[];for(let s=0;s<4;s++)for(let r=2;r<=14;r++)d.push({r,s});return d}
+  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+  function eval5(cs){
+    const rs=cs.map(c=>c.r).sort((a,b)=>b-a), flush=cs.every(c=>c.s===cs[0].s);
+    const cnt={};rs.forEach(r=>cnt[r]=(cnt[r]||0)+1);
+    const groups=Object.entries(cnt).map(([r,c])=>[+r,c]).sort((a,b)=>b[1]-a[1]||b[0]-a[0]);
+    const uniq=[...new Set(rs)];let sh=0;
+    if(uniq.length===5){if(uniq[0]-uniq[4]===4)sh=uniq[0];else if(uniq.join()==='14,5,4,3,2')sh=5}
+    let cat;
+    if(sh&&flush)cat=sh===14?9:8;else if(groups[0][1]===4)cat=7;else if(groups[0][1]===3&&groups[1][1]===2)cat=6;
+    else if(flush)cat=5;else if(sh)cat=4;else if(groups[0][1]===3)cat=3;else if(groups[0][1]===2&&groups[1][1]===2)cat=2;
+    else if(groups[0][1]===2)cat=1;else cat=0;
+    const kick=sh?[sh]:groups.map(g=>g[0]);let score=cat;kick.forEach(k=>score=score*15+k);for(let i=kick.length;i<5;i++)score*=15;
+    return {cat,score};
+  }
+  function analyze(table,grid){
+    let best=null;const all=[];
+    for(let i=0;i<grid.length;i++)for(let j=i+1;j<grid.length;j++){const e=eval5([...table,grid[i],grid[j]]);all.push({i,j,e});if(!best||e.score>best.e.score)best={i,j,e}}
+    return {best,count:all.filter(p=>p.e.cat===best.e.cat).length};
+  }
+  // grid sizes; hand types are dealt from a shuffled bag so every type shows up
+  const SIZES={4:{n:4,cols:2,memo:5,bag:[1,2,3,4,5,6],pts:10},6:{n:6,cols:3,memo:6,bag:[1,2,3,4,5,6,7],pts:20},9:{n:9,cols:3,memo:8,bag:[2,3,4,5,6,7],pts:30},12:{n:12,cols:4,memo:11,bag:[2,3,4,5,6,7],pts:40},16:{n:16,cols:4},20:{n:20,cols:5}};
+
+  // ---------- Score mode (balance tested in simulation; tuning lives here) ----------
+  // Score-mode engine: deals with a chosen best hand; ladder() scores how close a pick is to the best hand.
+  // Shared between the simulation (node) and the game (pasted in).
+  const ENG = (function () {
+    let R = Math.random;
+    const setRandom = f => { R = f; };
+    function newDeck() { const d = []; for (let s = 0; s < 4; s++) for (let r = 2; r <= 14; r++) d.push({ r, s }); return d; }
+    function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+    function eval5(cs) {
+      const rs = cs.map(c => c.r).sort((a, b) => b - a), flush = cs.every(c => c.s === cs[0].s);
+      const cnt = {}; rs.forEach(r => cnt[r] = (cnt[r] || 0) + 1);
+      const groups = Object.entries(cnt).map(([r, c]) => [+r, c]).sort((a, b) => b[1] - a[1] || b[0] - a[0]);
+      const uniq = [...new Set(rs)]; let sh = 0;
+      if (uniq.length === 5) { if (uniq[0] - uniq[4] === 4) sh = uniq[0]; else if (uniq.join() === '14,5,4,3,2') sh = 5; }
+      let cat;
+      if (sh && flush) cat = sh === 14 ? 9 : 8; else if (groups[0][1] === 4) cat = 7; else if (groups[0][1] === 3 && groups[1][1] === 2) cat = 6;
+      else if (flush) cat = 5; else if (sh) cat = 4; else if (groups[0][1] === 3) cat = 3; else if (groups[0][1] === 2 && groups[1][1] === 2) cat = 2;
+      else if (groups[0][1] === 2) cat = 1; else cat = 0;
+      const kick = sh ? [sh] : groups.map(g => g[0]); let score = cat; kick.forEach(k => score = score * 15 + k); for (let i = kick.length; i < 5; i++) score *= 15;
+      return { cat, score };
+    }
+    // every pick (pair of grid cards) with its hand
+    function options(table, grid) {
+      const all = [];
+      for (let i = 0; i < grid.length; i++) for (let j = i + 1; j < grid.length; j++) { const e = eval5([...table, grid[i], grid[j]]); all.push({ i, j, cat: e.cat, score: e.score }); }
+      let best = all[0]; for (const o of all) if (o.score > best.score) best = o;
+      const sorted = all.map(o => o.score).sort((a, b) => a - b);
+      // hand types possible on this table (worst to best), and each type's scores for kicker tie-breaks
+      const types = [...new Set(all.map(o => o.cat))].sort((a, b) => a - b), byCat = {};
+      for (const o of all) (byCat[o.cat] = byCat[o.cat] || []).push(o.score);
+      for (const c in byCat) byCat[c].sort((a, b) => a - b);
+      return { all, best, bestCat: best.cat, sorted, types, byCat, nBest: all.filter(o => o.cat === best.cat).length };
+    }
+    // share of the other picks this one beats; any pick with the best hand type = 100
+    function percentile(opt, cat, score) {
+      if (cat === opt.bestCat) return 100;
+      let lo = 0, hi = opt.sorted.length; while (lo < hi) { const m = (lo + hi) >> 1; if (opt.sorted[m] < score) lo = m + 1; else hi = m; }
+      return Math.min(99, Math.floor(lo / (opt.sorted.length - 1) * 100));
+    }
+    // Score mode: how close the pick is to the best hand TYPE on this table (0-100).
+    // Best type = 100. Every poker rank between the table's worst possible type and the best counts as one step down;
+    // kickers lift a pick a little within its type (a pair of Aces beats a pair of 2s), never into the next type.
+    function ladder(opt, cat, score) {
+      if (cat === opt.bestCat) return 100;
+      const lo0 = opt.types[0], span = opt.bestCat - lo0;   // every poker rank between the table's worst and best type counts as a step
+      if (span < 1 || cat < lo0) return 0;
+      const step = 90 / span, base = (cat - lo0) * step, sc = opt.byCat[cat];
+      let lo = 0; while (lo < sc.length && sc[lo] < score) lo++;
+      const within = sc.length > 1 ? lo / (sc.length - 1) : 0;
+      return Math.min(99, Math.floor(base + within * Math.min(9, step * 0.5)));
+    }
+    // a random 5-card hand of exactly category t
+    function handOf(t) {
+      const d = shuffle(newDeck());
+      if (t === 9 || t === 8) {
+        const s = Math.floor(R() * 4), hi = t === 9 ? 14 : 6 + Math.floor(R() * 8); // SF high card 6..13
+        const rs = hi === 5 ? [14, 2, 3, 4, 5] : [hi, hi - 1, hi - 2, hi - 3, hi - 4];
+        return rs.map(r => ({ r, s }));
+      }
+      if (t === 7) {
+        const r = 2 + Math.floor(R() * 13); const k = d.find(c => c.r !== r);
+        return [0, 1, 2, 3].map(s => ({ r, s })).concat([k]);
+      }
+      for (let k = 0; k < 20000; k++) { const h = shuffle(d).slice(0, 5); if (eval5(h).cat === t) return h; }
+      return null;
+    }
+    const key = c => c.r * 4 + c.s;
+    // deal n face-down cards + 3 table cards whose best possible hand is exactly t
+    function deal(n, t) {
+      const maxBest = Math.max(2, Math.ceil(n * (n - 1) / 2 * 0.04));
+      for (let tries = 0; tries < 400; tries++) {
+        const h = handOf(t); if (!h) break;
+        const idx = shuffle([0, 1, 2, 3, 4]), table = idx.slice(0, 3).map(k => h[k]), two = idx.slice(3).map(k => h[k]);
+        const used = new Set(h.map(key)), rest = shuffle(newDeck().filter(c => !used.has(key(c))));
+        const grid = shuffle(two.concat(rest.slice(0, n - 2)));
+        const opt = options(table, grid);
+        if (opt.bestCat !== t || opt.nBest > maxBest) continue;
+        return { table, grid, opt, tries };
+      }
+      return null;
+    }
+    // never fails: if a best hand can't be dealt on this table, use the next one up
+    function dealSafe(n, t) { for (let c = t; c <= 9; c++) { const d = deal(n, c); if (d) return d; } return deal(n, 9); }
+    return { setRandom, dealSafe, ladder, newDeck, shuffle, eval5, options, percentile, handOf, deal };
+  })();
+  const SCORE={sizes:[4,6,9,12,16,20],hands:[4,6,8,6,6,4],handsLater:4,memo:[5,6,8,10,13,16],memoStep:2,memoFloor:8,pick:[10,10,10,12,14,15],
+    mult:{4:1,6:1.5,9:2,12:2.5,16:3,20:4},speedMax:0.25, // speed bonus: up to +25% for pick time left
+    
+    // bust line per stage (a pick scoring below it ends the run), then +lineStep per stage after stage 6, up to lineCap
+    lines:[15,20,25,25,30,35],lineStep:3,lineCap:55,
+    // how often each best hand appears per table size (weights): more Straights and Flushes, fewer Pairs;
+    // deeper stages and dry spells boost the big ones
+    W:{4:{1:25,2:25,3:18,4:15,5:12,6:5},6:{1:12,2:18,3:18,4:20,5:18,6:12,7:2},9:{1:5,2:12,3:16,4:22,5:20,6:17,7:6,8:2},
+       12:{2:8,3:14,4:22,5:22,6:20,7:9,8:4,9:1},16:{2:4,3:10,4:20,5:24,6:24,7:11,8:5,9:2},20:{3:6,4:18,5:24,6:28,7:14,8:7,9:3}},
+    depth:0.10,pity:0.15,pityFrom:7};
+  function scoreLine(stage){return stage<=6?SCORE.lines[stage-1]:Math.min(SCORE.lineCap,SCORE.lines[5]+SCORE.lineStep*(stage-6))}
+  function scoreStage(stage){const k=Math.min(stage,6)-1;
+    return {n:SCORE.sizes[k],hands:stage<=6?SCORE.hands[k]:SCORE.handsLater,pick:SCORE.pick[k],
+      memo:(stage<=6?SCORE.memo[k]:Math.max(SCORE.memoFloor,SCORE.memo[5]-SCORE.memoStep*(stage-6)))+(G&&G.boost&&G.boost.time?1:0)}}
+  function scoreTarget(n,stage,dry){const w={...SCORE.W[n]};
+    for(const c in w){if(c>=7&&stage>6)w[c]*=1+SCORE.depth*(stage-6);if(c>=SCORE.pityFrom)w[c]*=1+SCORE.pity*dry}
+    let tot=0;for(const c in w)tot+=w[c];let r=R()*tot;for(const c in w){r-=w[c];if(r<=0)return +c}return 6}
+  const bags={};
+  function nextTarget(n){const b=bags[n]||(bags[n]={left:[],last:null});if(!b.left.length){b.left=shuffle(SIZES[n].bag.slice());if(b.left.length>1&&b.left[b.left.length-1]===b.last){const k=b.left.length-1;[b.left[0],b.left[k]]=[b.left[k],b.left[0]]}}b.last=b.left.pop();return b.last}
+  function dealHand(n){
+    const L=SIZES[n],target=nextTarget(n),minCat=Math.min(...L.bag);let fb=null;
+    for(let t=0;t<4000;t++){
+      const d=shuffle(newDeck()),table=d.slice(0,3),grid=d.slice(3,3+n),a=analyze(table,grid);
+      if(a.count>2||a.best.e.cat<minCat) continue;
+      if(a.best.e.cat===target) return {table,grid,a};
+      if(!fb) fb={table,grid,a};
+    }
+    if(fb) return fb;
+    const d=shuffle(newDeck()),table=d.slice(0,3),grid=d.slice(3,3+n);return {table,grid,a:analyze(table,grid)};
+  }
+
+  // ---------- Rules (tuning lives here) ----------
+  const RULES={hearts:3,handsPerStage:6,cycle:[4,6,9],cycleLater:[6,9,12],heartEvery:5,meterSize:5,bonusSecs:20,cleanBonusSecs:5,bonusMemo:2.5,bonusPick:6,
+    // rest-stop helpers (no hearts for sale; no limits). Three helpers since v1.26: Read the table and Flop preview
+    // were cut (they gave away the core skills: reading the best hand, memorizing before the table is known)
+    peekCost:5,readCost:8,foldCost:12,flopCost:15,shieldCost:25,maxPeeks:Infinity,fold:{4:1,6:2,9:3,12:4},
+    // Pair Hunt bonus round: separate from the main game (no effect on streak or score)
+    pairCount:10,pairSecs:25,pairMemo:8,pairMemoMin:4,pairCoin:1};
+  const RANKS=[[0,'Rookie'],[1600,'Card Spotter'],[5000,'Sharp Eye'],[12000,'Memory Keeper'],[25000,'Card Whisperer'],[50000,'Memory Ace'],[100000,'Legend']];
+  const rankOf=t=>{let i=0;while(i+1<RANKS.length&&t>=RANKS[i+1][0])i++;return i};
+
+  // ---------- Home ----------
+  function cardEl(c,{down=false,fs}={}){
+    const el=document.createElement('div');
+    el.className='pc'+(down?' down':'')+(c&&(c.s===1||c.s===2)?' red':'');
+    if(fs) el.style.setProperty('--fs',fs+'px');
+    el.innerHTML=c?`<div class="in"><div class="f"><div class="r">${rl(c.r)}</div><div class="s1">${SUITS[c.s]}</div><div class="sc">${SUITS[c.s]}</div></div><div class="b"></div></div>`:`<div class="in"><div class="f"></div></div>`;
+    if(!c) el.classList.add('slot');
+    return el;
+  }
+  (function fan(){const f=$('fan');[{r:14,s:0},{r:13,s:1},{r:12,s:3},{r:11,s:2},{r:10,s:0}].forEach((c,i)=>{const el=cardEl(c,{fs:17});el.style.transform=`translate(-50%,-50%) translateX(${(i-2)*30}px) translateY(${Math.abs(i-2)*7}px) rotate(${(i-2)*13}deg)`;el.style.animationDelay=(i*.25)+'s';f.appendChild(el)})})();
+  if(!store.get('scoreV2',false)){store.set('sBest',0);store.set('sBestStage',0);store.set('scoreV2',true)} // v1.17 scoring: old Score bests reset once
+  function renderHome(){
+    const total=store.get('total',0),ri=rankOf(total),next=RANKS[ri+1];
+    $('coinVal').textContent=store.get('coins',0);
+    $('rankName').textContent=RANKS[ri][1];
+    $('rankNext').textContent=next?`next: ${next[1]}`:'top rank!';
+    $('lifeScore').textContent=`${total.toLocaleString()} total`;
+    $('rankBar').style.width=next?((total-RANKS[ri][0])/(next[0]-RANKS[ri][0])*100)+'%':'100%';
+    const br=store.get('bestRun',0),sb=store.get('sBest',0);
+    $('streakBest').textContent=br?`Best ${br.toLocaleString()} · 🔥 ${store.get('bestStreak',0)}`:'Not played yet';
+    $('scoreBest').textContent=sb?`Best ${sb.toLocaleString()} · stage ${store.get('sBestStage',0)}`:'New!';
+  }
+  const show=id=>document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  const modal=(id,on)=>$(id).classList.toggle('on',on);
+  // info sheets close when tapping the dimmed area
+  document.querySelectorAll('.modal.closable').forEach(m=>m.addEventListener('click',e=>{if(e.target===m){if(m.id==='handsModal')closeHands();else modal(m.id,false)}}));
+  $('howBtn').onclick=()=>modal('howModal',true);$('howClose').onclick=()=>modal('howModal',false);
+  $('handsBtn').onclick=()=>modal('handsModal',true);
+  $('guideBtn2').onclick=()=>modal('handsModal',true);
+  if(!store.get('seenHow',false)){store.set('seenHow',true);modal('howModal',true)}
+
+  // ---------- Settings ----------
+  function renderSettings(){
+    $('tSound').classList.toggle('on',SET.sound);$('tHaptic').classList.toggle('on',SET.haptic);
+    const h=store.get('handsAll',0),p=store.get('perfAll',0);
+    $('sRuns').textContent=store.get('runs',0);$('sHands').textContent=h;$('sRate').textContent=h?Math.round(p/h*100)+'%':'–';
+    $('resetBtn').textContent='Reset all progress';$('resetBtn').dataset.armed='';
+  }
+  $('setBtn').onclick=()=>{renderSettings();modal('setModal',true)};
+  $('setClose').onclick=()=>modal('setModal',false);
+  $('tSound').onclick=()=>{SET.sound=!SET.sound;store.set('sound',SET.sound);renderSettings();if(SET.sound)sfx.coin()};
+  $('tHaptic').onclick=()=>{SET.haptic=!SET.haptic;store.set('haptic',SET.haptic);renderSettings();buzz(20)};
+  $('resetBtn').onclick=()=>{const b=$('resetBtn');
+    if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Tap again to erase everything';return}
+    ['total','coins','bestRun','bestStage','bestStreak','runs','handsAll','perfAll','sBest','sBestStage','sRuns'].forEach(k=>store.set(k,0));
+    renderSettings();renderHome();b.textContent='Progress reset ✓'};
+
+  // ---------- Run ----------
+  let G=null,timer=null,PAUSED=false,pauseBegan=0,guidePause=false;
+  function stopTimer(){if(timer){cancelAnimationFrame(timer);timer=null}}
+  let lastMode='streak';
+  // ---------- Autosave (Streak mode): saved after every hand so a closed app, a call or an ad never loses the run ----------
+  const SAVE_KEYS=['hearts','streak','bestStreak','coins','score','perfects','hands','stage','stageHand','meter','peeks','reads','folds','flops','shields','bonusCount','spentSaved','savedStreak','adProg','shieldAds'];
+  function saveRun(){if(!G||G.mode!=='streak'||G.over)return;const o={v:1,inHand:!!G.inHand,inAd:!!G.inAd};SAVE_KEYS.forEach(k=>o[k]=G[k]);store.set('run',o)}
+  function clearRun(){store.set('run',null)}
+  const savedRun=()=>store.get('run',null);
+  // a run left unfinished is still worth its score and coins if the player starts over
+  function finalizeSaved(o){
+    store.set('coins',Math.max(0,store.get('coins',0)-(o.spentSaved||0))+(o.coins||0));
+    store.set('total',store.get('total',0)+(o.score||0));store.set('bestRun',Math.max(store.get('bestRun',0),o.score||0));
+    store.set('bestStage',Math.max(store.get('bestStage',0),o.stage||0));store.set('bestStreak',Math.max(store.get('bestStreak',0),o.bestStreak||0));
+    store.set('runs',store.get('runs',0)+1);clearRun();
+  }
+  function offerContinue(){const o=savedRun();if(!o)return false;
+    $('contNote').textContent=`Stage ${o.stage} · 🔥 ${o.streak} streak · ${'❤️'.repeat(Math.max(0,o.hearts))} · ★ ${o.score.toLocaleString()}`;
+    $('contWarn').textContent=o.inHand&&!o.inAd?'The hand you left unfinished counts as a miss.':'';
+    modal('contModal',true);return true}
+  function startRun(mode='streak',boost={},resume=null){
+    lastMode=mode;$('game').classList.toggle('score-mode',mode==='score');$('game').classList.remove('pairs-mode');
+    G={mode,boost:mode==='score'?boost:{},dry:0,pctSum:0,bestCat:-1,hearts:mode==='score'?1:RULES.hearts,streak:0,bestStreak:0,coins:0,score:0,perfects:0,hands:0,stage:1,stageHand:0,meter:0,peeks:0,reads:0,folds:0,flops:0,shields:0,
+       bonus:null,bonusCount:0,shieldAds:0,cleanFill:true,phase:'memo',sel:[],peekArm:false,over:false,handId:0,spentSaved:0};
+    PAUSED=false;guidePause=false;$('game').classList.remove('paused');document.body.classList.remove('bonus');
+    if(resume){
+      SAVE_KEYS.forEach(k=>{if(resume[k]!==undefined)G[k]=resume[k]});G.adProg=G.adProg||{};
+      show('game');
+      // leaving in the middle of a hand counts as a miss, so closing the app can't dodge a bad hand
+      if(resume.inHand&&!resume.inAd){scoreHand(G,false,4);G.hands++;G.stageHand++;}
+      updateHud();
+      if(G.hearts<=0){saveRun();endRun('Out of hearts');return}
+      banner('Welcome back',resume.inHand&&!resume.inAd?'unfinished hand counted as a miss':`🔥 ${G.streak} streak`);
+      saveRun();if(G.stageHand>=RULES.handsPerStage)later(600,restStop);else later(600,nextHand);return;
+    }
+    if(mode==='streak')clearRun();
+    show('game');banner(mode==='score'?'📈 Score mode':'Stage 1',mode==='score'?'Stage 1 · 4 cards · avoid the red zone':'4 cards · good luck!');nextHand();
+  }
+  $('playBtn').onclick=()=>{if(!offerContinue())startRun('streak')};
+  $('contGo').onclick=()=>{const o=savedRun();modal('contModal',false);if(o)startRun('streak',{},o)};
+  $('contNew').onclick=()=>{const o=savedRun();if(o)finalizeSaved(o);modal('contModal',false);renderHome();startRun('streak')};
+  $('contLater').onclick=()=>modal('contModal',false);
+  // ---------- Score mode boosters: picked before each run, one of each kind per run ----------
+  const BOOSTERS=[
+    {key:'head',icon:'🚀',name:'Head start',short:'×1.2 points, stages 1–3',what:'×1.2 points in stages 1–3'},
+    {key:'time',icon:'⏱️',name:'+1 s',short:'more memorize time, whole run',what:'+1 second on every memorize timer, whole run'},
+    {key:'speed',icon:'⚡',name:'Speed ×1.5',short:'bigger speed bonus, whole run',what:'Speed bonus up to +37.5% instead of +25%, whole run'}];
+  if(!store.get('boostGift',false)){store.set('boosters',{head:1,time:1,speed:1});store.set('boostGift',true)} // welcome gift: one of each
+  const owned=()=>store.get('boosters',{head:0,time:0,speed:0});
+  let picked={};
+  function renderBoosts(){
+    const own=owned(),box=$('boostList');box.innerHTML='';
+    // a round button per booster: red number = how many you have, green ▶ = none left, tap to watch an ad
+    BOOSTERS.forEach(b=>{const n=own[b.key]||0,on=!!picked[b.key];
+      const el=document.createElement('button');el.className='bbtn'+(on?' on':'');el.setAttribute('aria-label',`${b.name}: ${n}`);
+      el.innerHTML=`<span class="bcirc">${b.icon}<span class="badge${n<1?' ad':''}">${n<1?'▶':n}</span></span><b>${b.name}</b><small>${b.short}</small><span class="state">${on?'✓ Active':''}</span>`;
+      el.onclick=()=>{if(n<1&&!on){watchAd(b);return}picked[b.key]=!on;sfx.pick();renderBoosts()};
+      box.appendChild(el)});
+  }
+  function openBoosts(){picked={};renderBoosts();modal('boostModal',true)}
+  // placeholder ad: a short countdown, then +1 of that booster (real ads come with the app build)
+  // one placeholder ad for every reward in the game (a real ad network replaces this in the app build;
+  // its "ad completed" callback then grants the reward)
+  let adRun=0;
+  function playAd(reward,onReward,onCancel){
+    const id=++adRun;if(G)G.inAd=true;saveRun();
+    modal('adModal',true);$('adTitle').textContent='Ad playing…';$('adDone').disabled=true;$('adDone').textContent='Collect';
+    const finish=()=>{if(G)G.inAd=false;modal('adModal',false)};
+    $('adCancel').onclick=()=>{adRun++;finish();saveRun();if(onCancel)onCancel()};
+    const fill=$('adFill'),t0=performance.now(),secs=3;
+    (function f(now){if(id!==adRun)return;const p=Math.min(1,(now-t0)/1000/secs);fill.style.width=(100-p*100)+'%';
+      if(p<1){requestAnimationFrame(f);return}
+      $('adTitle').textContent=`Reward: ${reward}`;$('adDone').disabled=false;$('adDone').textContent='Collect';
+      $('adDone').onclick=()=>{finish();sfx.coin();onReward();saveRun()}})(t0);
+  }
+  function watchAd(b){
+    playAd(`+1 ${b.icon} ${b.name}`,()=>{const own=owned();own[b.key]=(own[b.key]||0)+1;store.set('boosters',own);picked[b.key]=true;renderBoosts()});
+  }
+  // Streak helpers by ad: pricier helpers take 2 ads. Mid-hand, the game pauses (cards hidden) before the ad.
+  const HELPER_ADS={peeks:1,reads:1,folds:1,flops:2,shields:2};
+  // ads can earn at most 2 Shields per run (4 ads); coins are never limited. Peek and Fold: no limit for now
+  const HELPER_AD_CAP={shields:2};
+  const adCapped=k=>HELPER_AD_CAP[k]!=null&&(G.shieldAds||0)>=HELPER_AD_CAP[k];
+  function helperAd(h){
+    if(!G||G.mode!=='streak'||adCapped(h.key))return;G.adProg=G.adProg||{};
+    const need=HELPER_ADS[h.key],have=G.adProg[h.key]||0,inHand=['memo','flip','choose'].includes(G.phase);
+    if(inHand&&!PAUSED)doPause(false);
+    const back=()=>{if(inHand&&PAUSED)modal('pauseModal',true);updateHud();if(G.phase==='rest')renderShop()};
+    playAd(need>1?`ad ${have+1} of ${need} for ${h.icon} ${h.name}`:`+1 ${h.icon} ${h.name}`,()=>{
+      G.adProg[h.key]=have+1;
+      if(G.adProg[h.key]>=need){G.adProg[h.key]=0;G[h.key]++;if(h.key==='shields')G.shieldAds=(G.shieldAds||0)+1;pop(`+1 ${h.icon} ${h.name}`,'var(--good)','sub2')}
+      else pop(`${h.icon} ${have+1} of ${need} ads`,'var(--soft)','sub2');
+      back()},back);
+  }
+  $('boostGo').onclick=()=>{const own=owned(),use={};BOOSTERS.forEach(b=>{if(picked[b.key]&&own[b.key]>0){own[b.key]--;use[b.key]=true}});
+    store.set('boosters',own);modal('boostModal',false);startRun('score',use)};
+  $('boostBack').onclick=()=>modal('boostModal',false);
+  $('scoreBtn').onclick=()=>{if(!store.get('seenScoreIntro',false)){modal('scoreIntro',true);return}openBoosts()};
+  $('scoreIntroGo').onclick=()=>{store.set('seenScoreIntro',true);modal('scoreIntro',false);openBoosts()};
+  $('introZone').style.width=SCORE.lines[0]+'%';
+  function resetBar(){$('sbFill').style.width='0';const m=$('sbMark');m.className='mark';m.style.left='0';m.textContent='0'}
+  function setBar(p,bust,perfect){const m=$('sbMark');requestAnimationFrame(()=>{
+    $('sbFill').style.width=p+'%';m.style.left=Math.max(5,Math.min(95,p))+'%';m.textContent=p;m.className='mark on'+(bust?' bust':perfect?' perfect':'')})}
+
+  // Streak tables: first loop 4 → 6 → 9, then every loop 6 → 9 → 12, a bit faster each time
+  const streakSize=st=>st<=RULES.cycle.length?RULES.cycle[st-1]:RULES.cycleLater[(st-RULES.cycle.length-1)%RULES.cycleLater.length];
+  const loopOf=st=>st<=RULES.cycle.length?0:1+Math.floor((st-RULES.cycle.length-1)/RULES.cycleLater.length);
+  const newLoop=st=>st>RULES.cycle.length&&(st-RULES.cycle.length-1)%RULES.cycleLater.length===0;
+  const cycleNo=()=>loopOf(G.stage);
+  function curSize(){if(G.mode==='score')return scoreStage(G.stage).n;return G.bonus?4:streakSize(G.stage)}
+  function curTimes(){
+    if(G.mode==='score'){const si=scoreStage(G.stage);return {memo:si.memo,pick:si.pick}}
+    if(G.bonus) return {memo:RULES.bonusMemo,pick:RULES.bonusPick};
+    const L=SIZES[curSize()],c=cycleNo();
+    return {memo:Math.max(L.memo*0.6,L.memo-0.6*c),pick:Math.max(6,10-1*c)+(curSize()===12?2:0)};
+  }
+
+  function updateHud(){
+    if(typeof renderHelpers==='function')renderHelpers();
+    $('tableLbl').textContent=G.pairs?'PAIR HUNT':'TABLE';
+    if(G.mode==='score'){
+      const n=curSize();
+      const bi=(G.boost.head&&G.stage<=3?'🚀':'')+(G.boost.time?'⏱️':'')+(G.boost.speed?'⚡':'');
+      $('hearts').innerHTML=(G.hearts>0?'❤️ <span class="danger">1 life</span>':'🤍 <span class="danger">bust</span>')+(bi?`<span class="bicons">${bi}</span>`:'');
+      $('streakPill').textContent='×'+SCORE.mult[n];$('streakPill').className='pill mult';
+      $('coinPill').textContent='★ '+G.score.toLocaleString();
+      $('scoreLbl').textContent=G.lastPts!=null?`Last +${G.lastPts}`:'Score mode';
+      $('stageLbl').textContent=`Stage ${G.stage} · ${n} cards`;$('sbZone').style.width=scoreLine(G.stage)+'%';
+      $('pips').innerHTML=Array.from({length:scoreStage(G.stage).hands},(_,k)=>`<i class="${k<G.stageHand?'on':''}"></i>`).join('');
+      $('meter').innerHTML=`<span class="pct">${curTimes().memo}s to memorize</span>`;
+      return;
+    }
+    $('coinPill').innerHTML='🪙 <span id="runCoins"></span>';
+    $('hearts').textContent='❤️'.repeat(Math.max(0,G.hearts))+'🤍'.repeat(Math.max(0,RULES.hearts-G.hearts));
+    $('streakPill').textContent='🔥 '+G.streak;$('streakPill').className='pill'+(G.streak>=3?' fire':G.streak>=1?' hot':'');
+    $('runCoins').textContent=G.coins;
+    $('scoreLbl').textContent='Score '+G.score;
+    if(G.bonus){$('stageLbl').innerHTML=`⭐ <b style="color:var(--ink)">BONUS ×2</b> <span id="bonusLeft">${Math.ceil(G.bonus.left)}s</span>`;$('pips').innerHTML=`<b style="color:var(--ink)">+${G.bonus.gained}</b>`}
+    else{
+      $('stageLbl').textContent=`Stage ${G.stage} · ${curSize()} cards`;
+      $('pips').innerHTML=Array.from({length:RULES.handsPerStage},(_,k)=>`<i class="${k<G.stageHand?'on':''}"></i>`).join('');
+    }
+    $('meter').innerHTML=Array.from({length:RULES.meterSize},(_,k)=>`<i class="${k<G.meter?'on':''}">⭐</i>`).join('');
+    if(G.pairs){const P=G.pairs;$('stageLbl').innerHTML='⭐ <b style="color:var(--ink)">PAIR HUNT</b>';$('pips').innerHTML=`<b style="color:var(--ink)">${P.found}/${RULES.pairCount}</b>`;
+      $('handName').textContent=`${P.found} / ${RULES.pairCount} pairs`;$('scoreLbl').textContent=`+${P.coins} 🪙`}
+  }
+  function bump(id){const p=$(id);p.classList.add('bump');setTimeout(()=>p.classList.remove('bump'),200)}
+
+  function cardSize(n){
+    const st=$('stage').getBoundingClientRect(),cols=SIZES[n].cols,rows=Math.ceil(n/cols),gap=10;
+    return {w:Math.max(30,Math.min((st.width-gap*(cols-1))/cols,((st.height-gap*(rows-1))/rows)*5/7,n<=4?100:94)),cols};
+  }
+  function renderHand(){
+    const h=$('hand');h.innerHTML='';
+    const hideTable=(G.phase==='memo'||G.phase==='flip')&&!G.flopOn;
+    G.table.forEach(c=>h.appendChild(cardEl(hideTable?null:c,{fs:17})));
+    for(let k=0;k<2;k++){const idx=G.sel[k],c=idx!=null?G.grid[idx]:null;const el=cardEl(c,{down:G.phase!=='reveal',fs:17});if(c&&G.phase!=='reveal')el.classList.remove('red');h.appendChild(el)}
+    if(hideTable)[...h.children].slice(0,3).forEach(el=>el.classList.add('dim'));
+  }
+  function renderGrid(deal){
+    const g=$('grid');g.innerHTML='';const {w,cols}=cardSize(G.grid.length);
+    g.style.gridTemplateColumns=`repeat(${cols},${w}px)`;g.style.transform='translate(-50%,-50%)';
+    const fs=Math.max(14,Math.round(w*0.26));
+    G.grid.forEach((c,i)=>{const el=cardEl(c,{down:G.phase==='flip'||G.phase==='choose',fs});el.style.width=w+'px';
+      if(deal){el.classList.add('deal');el.style.animationDelay=(i*40)+'ms'}if(G.sel.includes(i))el.classList.add('sel');if(G.foldOn&&G.folded&&G.folded.includes(i)&&G.phase==='choose')el.classList.add('folded');el.onclick=()=>pick(i);g.appendChild(el)});
+  }
+  function setActions(btns){const a=$('actions');a.innerHTML='';btns.forEach(([l,c,fn,dis])=>{const b=document.createElement('button');b.className='btn '+c;b.textContent=l;b.onclick=fn;if(dis)b.disabled=true;a.appendChild(b)})}
+
+  function runTimer(secs,onEnd){
+    stopTimer();let start=performance.now(),pauseAt=null,last=start;const fill=$('timeFill');let lastSec=Math.ceil(secs);
+    (function f(now){
+      if(PAUSED){if(pauseAt==null)pauseAt=now;last=now;timer=requestAnimationFrame(f);return}
+      if(pauseAt!=null){start+=now-pauseAt;pauseAt=null;last=now}
+      const left=Math.max(0,secs-(now-start)/1000);
+      fill.style.width=(left/secs*100)+'%';const play=G.phase==='choose'||G.phase==='pairsPlay';fill.classList.toggle('pick',play);fill.classList.toggle('low',play&&left<3);
+      const s=Math.ceil(left);if(s!==lastSec){lastSec=s;if(s<=3&&s>0&&(G.phase==='choose'||G.phase==='pairsPlay'))sfx.tick()}
+      if(G.bonus){G.bonus.left=Math.max(0,G.bonus.left-(now-last)/1000);last=now;const bl=$('bonusLeft');if(bl)bl.textContent=Math.ceil(G.bonus.left)+'s';
+        if(G.bonus.left<=0){timer=null;if(G.phase==='choose')playHand(true);else endBonus();return}}
+      if(left<=0){timer=null;onEnd();return}
+      timer=requestAnimationFrame(f);
+    })(start);
+  }
+  // setTimeout that waits while the game is paused and is dropped if the hand changed
+  function later(ms,fn){const id=G&&G.handId;const go=()=>{if(!G||G.over||G.handId!==id)return;if(PAUSED){setTimeout(go,150);return}fn()};setTimeout(go,ms)}
+
+  function nextHand(){
+    if(G&&G.mode==='streak'){G.inHand=true;saveRun()}
+    const n=curSize();let d;
+    if(G.mode==='score'){const s=ENG.dealSafe(n,scoreTarget(n,G.stage,G.dry));G.opt=s.opt;d={table:s.table,grid:s.grid,a:{best:{i:s.opt.best.i,j:s.opt.best.j,e:{cat:s.opt.bestCat}}}}}
+    else d=dealHand(n);
+    Object.assign(G,{table:d.table,grid:d.grid,a:d.a,sel:[],phase:'memo',peekArm:false,flopOn:false,readOn:false,foldOn:false,shieldOn:false});G.handId++;if(G.mode==='score')resetBar();
+    $('tableBox').classList.remove('glow');$('handName').innerHTML='&nbsp;';
+    updateHud();renderHand();requestAnimationFrame(()=>{renderGrid(true);sfx.flip()});
+    $('phase').innerHTML=G.bonus?'⭐ Quick! <span>memorize</span>':`Memorize! <span>${n} cards</span>`;
+    runTimer(curTimes().memo,hideCards);
+    memoActions();
+  }
+  // ---------- Helpers bought at the rest stop (Streak mode) ----------
+  const pickPrompt=()=>G.shieldOn&&!G.readOn?'🛡️ Shield on <span>· a miss keeps your streak</span>':G.readOn?`Best possible: <b>${CATS[G.a.best.e.cat]}</b> <span>· pick 2</span>`:'Pick 2 cards <span>for the best hand</span>';
+  function memoActions(){setActions([['Ready','lav',()=>{stopTimer();hideCards()}]]);renderHelpers()}
+  // the helper bar: all three always visible with what you own; lit when usable right now
+  const HELPERS=[
+    {key:'peeks',icon:'👁',name:'Peek',when:'choose',used:()=>false,on:()=>G.peekArm,use:()=>{G.peekArm=!G.peekArm;$('phase').innerHTML=G.peekArm?'Tap a card to peek 👁':pickPrompt();chooseActions()}},
+    {key:'folds',icon:'✋',name:'Fold',when:'choose',used:()=>G.foldOn,on:()=>G.foldOn,use:()=>useFold()},
+    {key:'shields',icon:'🛡️',name:'Shield',when:'choose',used:()=>G.shieldOn,on:()=>G.shieldOn,use:()=>useShield()}];
+  function renderHelpers(){
+    const box=$('helpers');if(!G||G.mode==='score'){box.innerHTML='';return}
+    box.innerHTML='';
+    HELPERS.forEach(h=>{const n=G[h.key],right=G.phase===h.when,on=h.on(),ok=n>0&&right&&!h.used(),empty=n<1&&!on;
+      const prog=(G.adProg&&G.adProg[h.key])||0,need=HELPER_ADS[h.key];
+      const b=document.createElement('button');b.className='hchip'+(on?' on':ok?' ready':empty?' empty':' off')+(h.key==='flops'?' flop':'');
+      b.innerHTML=`<span class="hcirc"><i>${h.icon}</i><span class="hcount">${on&&h.key!=='peeks'?'✓':n}</span></span><small>${h.name}</small>`;
+      b.setAttribute('aria-label',`${h.name}: ${n}`);
+      b.onclick=()=>{if(ok||(on&&h.key==='peeks')){h.use();return}
+        if(on) return;
+        // helpers come only from the rest stop (coins or ads), never mid-run, so ads can't carry a run
+        if(empty){pop(`No ${h.name} left · get more at the rest stop`,'var(--soft)','sub2');return}
+        pop(h.used()?`${h.name}: once per hand`:h.when==='memo'?`${h.name}: use while memorizing`:`${h.name}: use while picking`,'var(--soft)','sub2')};
+      box.appendChild(b)});
+  }
+  function useFlop(){if(!G||G.phase!=='memo'||G.flopOn||G.flops<1)return;G.flops--;G.flopOn=true;document.querySelectorAll('.banner').forEach(b=>b.remove());sfx.flip();renderHand();
+    [...$('hand').children].slice(0,3).forEach((el,i)=>{el.classList.add('deal');el.style.animationDelay=(i*80)+'ms'});
+    $('phase').innerHTML='Memorize! <span>the table is showing 🃏</span>';memoActions()}
+  function chooseActions(){
+    setActions([['Play hand','primary',()=>playHand(false),G.sel.length!==2]]);renderHelpers();
+  }
+  function useShield(){if(!G||G.phase!=='choose'||G.shieldOn||G.shields<1)return;G.shields--;G.shieldOn=true;sfx.coin();buzz(15);
+    $('phase').innerHTML='🛡️ Shield on <span>· a miss keeps your streak</span>';updateHud();chooseActions()}
+  function useRead(){if(!G||G.phase!=='choose'||G.readOn||G.reads<1)return;G.reads--;G.readOn=true;sfx.coin();G.peekArm=false;$('phase').innerHTML=pickPrompt();chooseActions()}
+  function useFold(){
+    if(!G||G.phase!=='choose'||G.foldOn||G.folds<1)return;G.folds--;G.foldOn=true;
+    const keep=new Set(),bc=G.a.best.e.cat,n=G.grid.length;
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(eval5([...G.table,G.grid[i],G.grid[j]]).cat===bc){keep.add(i);keep.add(j)}
+    const out=shuffle([...Array(n).keys()].filter(k=>!keep.has(k))).slice(0,RULES.fold[n]||2);
+    const els=$('grid').children;out.forEach(k=>{els[k].classList.add('folded');const s=G.sel.indexOf(k);if(s>=0)G.sel.splice(s,1)});
+    G.folded=out;sfx.flip();buzz(15);renderHand();chooseActions();
+  }
+  function hideCards(){
+    if(!G||G.phase!=='memo') return;
+    G.phase='flip';
+    [...$('grid').children].forEach((el,i)=>setTimeout(()=>{el.classList.add('down');if(i%2===0)sfx.flip()},i*35));
+    $('phase').innerHTML='Dealing the table…';setActions([['…','ghost',()=>{},true]]);$('timeFill').style.width='100%';
+    later(G.grid.length*35+450,()=>{
+      if(G.phase!=='flip') return;
+      G.phase='choose';renderHand();
+      [...$('hand').children].slice(0,3).forEach((el,i)=>{el.classList.add('deal');el.style.animationDelay=(i*90)+'ms'});
+      sfx.flip();$('phase').innerHTML='Pick 2 cards <span>for the best hand</span>';
+      G.chooseStart=performance.now();G.pickSecs=curTimes().pick;chooseActions();
+      runTimer(G.pickSecs,()=>playHand(true));
+    });
+  }
+  function pick(i){
+    if(!G||G.phase!=='choose'||PAUSED) return;
+    const cards=[...$('grid').children];
+    if(G.peekArm){G.peekArm=false;G.peeks--;const el=cards[i];el.classList.remove('down');el.classList.add('peek');sfx.flip();
+      later(1000,()=>{if(G.phase==='choose'){el.classList.add('down');el.classList.remove('peek')}});
+      $('phase').innerHTML=pickPrompt();updateHud();chooseActions();return}
+    const k=G.sel.indexOf(i);if(k>=0)G.sel.splice(k,1);else{if(G.sel.length>=2)G.sel.shift();G.sel.push(i)}
+    sfx.pick();cards.forEach((el,j)=>el.classList.toggle('sel',G.sel.includes(j)));renderHand();
+    $('actions').firstChild.disabled=G.sel.length!==2;
+  }
+
+  // ---------- Scoring a hand (pure: used by the game and by tests) ----------
+  // returns what happened; mutates s = {hearts, streak, coins, score, meter, peeks, bonus}
+  function scoreHand(s,perfect,size){
+    const out={coins:0,pts:0,heartLost:false,heartBack:false,peekGot:false,meterFull:false};
+    if(s.bonus){
+      // Bonus Time: your real streak keeps growing, every perfect hand scores DOUBLE, and a miss costs nothing
+      if(perfect){s.streak++;out.coins=3;out.pts=2*(SIZES[size].pts+5*Math.min(s.streak,10));out.double=true;
+        if(s.streak%RULES.heartEvery===0){if(s.hearts<RULES.hearts){s.hearts++;out.heartBack=true}else if(s.peeks<RULES.maxPeeks){s.peeks++;out.peekGot=true}}
+        s.bonus.gained=(s.bonus.gained||0)+out.pts}
+    }else if(perfect){
+      // no cap: every hand of a longer streak scores more
+      // coins only come from the Pair Hunt bonus round, so perfect hands give points, not coins
+      s.streak++;out.pts=SIZES[size].pts+5*s.streak;
+      // 5 in a row is rewarded by the Pair Hunt bonus round (no extra heart or Peek here)
+      s.meter++;if(s.meter>=RULES.meterSize){s.meter=0;out.meterFull=true}
+    }else{
+      // a miss breaks the streak and empties the star meter, unless a Streak shield is switched on for this hand
+      if(s.shieldOn){out.shieldUsed=true}else{s.streak=0;s.meter=0}
+      s.hearts--;out.heartLost=true}
+    s.coins+=out.coins;s.score+=out.pts;
+    return out;
+  }
+
+  function playHand(timeUp){
+    if(G&&G.mode==='score') return playScore(timeUp);
+    if(!G||G.phase!=='choose') return;
+    if(!timeUp&&G.sel.length!==2) return;
+    stopTimer();G.phase='reveal';G.peekArm=false;
+    const full=G.sel.length===2,[i,j]=G.sel;
+    const e=full?eval5([...G.table,G.grid[i],G.grid[j]]):{cat:-1};
+    const best=G.a.best,perfect=full&&e.cat===best.e.cat,wasBonus=!!G.bonus;
+    const prev={streak:G.streak,meter:G.meter};
+    const out=scoreHand(G,perfect,G.grid.length);
+    if(perfect){G.perfects++;G.bestStreak=Math.max(G.bestStreak,G.streak)}
+    G.hands++;if(!wasBonus)G.stageHand++;
+    renderHand();[...$('hand').children].forEach(el=>el.classList.add(perfect?'win':'used'));
+    if(perfect)$('tableBox').classList.add('glow');else if(!wasBonus){const t=$('tableBox');t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake')}
+    [...$('grid').children].forEach((el,k)=>{setTimeout(()=>el.classList.remove('down'),k*30);el.classList.remove('sel','peek','folded');
+      if(G.sel.includes(k))el.classList.add(perfect?'win':'used');else if(!perfect&&(k===best.i||k===best.j))el.classList.add('best');else el.classList.add('dim')});
+    $('handName').textContent=full?CATS[e.cat]:'No hand';
+    $('phase').innerHTML=!full?'Time’s up! ⏰':perfect?(G.streak>=3?`Perfect! 🔥 ${G.streak} in a row`:'Perfect! ✨'):`Best was <b>${CATS[best.e.cat]}</b>`;
+    if(perfect){sfx.good(G.streak);bump('streakPill');setTimeout(sfx.coin,250)}else(wasBonus?sfx.ok:sfx.bad)();
+    if(out.pts) pop(`+${out.pts}`,'var(--good)');
+    if(out.heartLost) pop('−❤️','var(--bad)');
+    if(out.shieldUsed) pop(`🛡️ Streak saved: ${G.streak}`,'var(--ink)','sub2');
+    if(out.heartBack){sfx.heart();pop('+❤️ for 5 in a row!','var(--red)','sub2')}
+    if(out.peekGot) pop('+👁 Peek for 5 in a row!','var(--soft)','sub2');
+    updateHud();
+    const dead=G.hearts<=0;
+    // what comes next
+    let next;
+    if(dead) next=()=>endRun('Out of hearts');
+    else if(G.bonus&&G.bonus.left<=0) next=endBonus;
+    else if(out.meterFull) next=startBonus;
+    else if(!G.bonus&&G.stageHand>=RULES.handsPerStage) next=restStop;
+    else next=nextHand;
+    requestAnimationFrame(fitGrid);
+    if(wasBonus&&!dead){setActions([['…','ghost',()=>{},true]]);later(900,()=>{if(G.phase==='reveal')next()})}
+    else{
+      const go=[dead?'See results':out.meterFull?'⭐ Bonus round!':'Next hand','primary',()=>{if(G&&G.phase==='reveal'){G.phase='wait';next()}}];
+      // a lost streak stays lost; only a nearly full star meter (3-4 stars) can be kept with one ad
+      if(!perfect&&!dead&&!out.shieldUsed&&prev.meter>=3){const st='⭐'.repeat(prev.meter);
+        setActions([[`▶ Keep ${st}`,'mint',()=>playAd(`keep your ${st}`,()=>{
+          G.meter=prev.meter;updateHud();pop(`${st} kept!`,'var(--good)');setActions([go]);saveRun()})],go]);}
+      else setActions([go]);
+    }
+    G.inHand=false;saveRun();
+  }
+  // ---------- Score mode: one pick ----------
+  function playScore(timeUp){
+    if(!G||G.phase!=='choose') return;
+    if(!timeUp&&G.sel.length!==2) return;
+    stopTimer();G.phase='reveal';
+    const full=G.sel.length===2,[i,j]=G.sel,opt=G.opt,n=G.grid.length;
+    let cat=-1,p=0;
+    if(full){const e=eval5([...G.table,G.grid[i],G.grid[j]]);cat=e.cat;p=ENG.ladder(opt,e.cat,e.score)}
+    const perfect=p===100,mult=SCORE.mult[n],line=scoreLine(G.stage),dead=p<line;
+    // speed bonus: up to +25% for the share of pick time left; it multiplies closeness, so it can't rescue a bad pick
+    const left=timeUp?0:Math.max(0,G.pickSecs-(performance.now()-G.chooseStart)/1000),speed=dead?0:SCORE.speedMax*(G.boost.speed?1.5:1)*left/G.pickSecs,head=G.boost.head&&G.stage<=3?1.2:1;
+    const pts=dead?0:Math.round(p*mult*(1+speed)*head); // closeness × table size × speed (× Head start): no hand bonus, so the deal can't add points
+    G.hands++;G.stageHand++;G.pctSum+=p;G.dry=opt.bestCat>=SCORE.pityFrom?0:G.dry+1;
+    if(perfect){G.perfects++;G.bestCat=Math.max(G.bestCat,opt.bestCat)}
+    G.score+=pts;G.lastPts=pts;
+    renderHand();[...$('hand').children].forEach(el=>el.classList.add(perfect?'win':'used'));
+    if(perfect)$('tableBox').classList.add('glow');else if(dead){const t=$('tableBox');t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake')}
+    [...$('grid').children].forEach((el,k)=>{setTimeout(()=>el.classList.remove('down'),k*25);el.classList.remove('sel','peek');
+      if(G.sel.includes(k))el.classList.add(perfect?'win':'used');else if(!perfect&&(k===opt.best.i||k===opt.best.j))el.classList.add('best');else el.classList.add('dim')});
+    if(dead)G.hearts=0;setBar(p,dead,perfect);
+    $('handName').textContent=full?CATS[cat]:'No hand';
+    $('phase').innerHTML=dead?(full?`Bust! <span>${p} is below ${line} · best was ${CATS[opt.bestCat]}</span>`:'Time’s up! <span>Bust</span>')
+      :perfect?`Perfect ${CATS[opt.bestCat]}! <span>100</span>`
+      :`${p} <span>· best was ${CATS[opt.bestCat]}</span>`;
+    if(dead) sfx.bad(); else if(perfect){sfx.good(Math.min(10,opt.bestCat*2));setTimeout(sfx.coin,250)} else sfx.ok();
+    const sp=Math.round(speed*100);if(!dead) pop(`+${pts.toLocaleString()}${sp>=1?` ⚡+${sp}%`:''}${head>1?' 🚀':''}`,perfect?'var(--good)':'var(--ink)');
+    if(perfect&&opt.bestCat>=7){confetti(40);sfx.fanfare();banner(`${CATS[opt.bestCat]}!`,'perfect find',true)}
+    updateHud();
+    const next=dead?()=>endRun('Bust!'):G.stageHand>=scoreStage(G.stage).hands?nextScoreStage:nextHand;
+    requestAnimationFrame(fitGrid);
+    setActions([[dead?'See results':'Next hand','primary',()=>{if(G&&G.phase==='reveal'){G.phase='wait';next()}}]]);
+  }
+  function nextScoreStage(){
+    G.stage++;G.stageHand=0;const si=scoreStage(G.stage);updateHud();
+    const ln=scoreLine(G.stage),grew=ln>scoreLine(G.stage-1);
+    banner(`Stage ${G.stage}`,(G.stage<=6?`${si.n} cards · ×${SCORE.mult[si.n]}`:`${si.memo}s to memorize`)+(grew?` · bust below ${ln}`:''));
+    later(600,nextHand);
+  }
+  function fitGrid(){const g=$('grid'),st=$('stage').getBoundingClientRect();if(!g.offsetHeight)return;g.style.transform='translate(-50%,-50%)';const s=Math.min(1,st.height/g.offsetHeight,st.width/g.offsetWidth);g.style.transform=`translate(-50%,-50%) scale(${s})`}
+  // pop-ups stack in a column so several at once never overlap
+  let popN=0;
+  function pop(t,color,cls){const p=document.createElement('div');p.className='pop'+(cls?' '+cls:'');p.textContent=t;p.style.color=color;
+    p.style.top=`calc(34% + ${popN*52}px)`;popN++;$('stage').appendChild(p);setTimeout(()=>{p.remove();popN=Math.max(0,popN-1)},1400)}
+  function banner(t,s,gold){const b=document.createElement('div');b.className='banner'+(gold?' gold':'');b.textContent=t;if(s){const m=document.createElement('small');m.textContent=s;b.appendChild(m)}$('app').appendChild(b);setTimeout(()=>b.remove(),1900)}
+  function confetti(n=28){const app=$('app'),r=app.getBoundingClientRect(),cols=['#F6C6A8','#BFE3C8','#CDBEEB','#F7E3A1','#B9D8F2','#F4B9C9','#E9B949'];
+    for(let k=0;k<n;k++){const c=document.createElement('div');c.className='confetti';c.style.left=r.width/2+'px';c.style.top=r.height*0.4+'px';c.style.background=cols[k%cols.length];
+      const a=R()*Math.PI*2,d=90+R()*140;c.style.setProperty('--dx',Math.cos(a)*d+'px');c.style.setProperty('--dy',Math.sin(a)*d+60+'px');c.style.setProperty('--r',(R()*720-360)+'deg');app.appendChild(c);setTimeout(()=>c.remove(),1400)}}
+
+  // ---------- Pair Hunt bonus round (separate from the main game) ----------
+  function startBonus(){
+    const secs=RULES.pairSecs,memo=Math.max(RULES.pairMemoMin,RULES.pairMemo-G.bonusCount);
+    G.bonusCount++;
+    const cards=[];shuffle([2,3,4,5,6,7,8,9,10,11,12,13,14]).slice(0,RULES.pairCount).forEach(r=>{const su=shuffle([0,1,2,3]);cards.push({r,s:su[0]},{r,s:su[1]})});
+    G.pairs={cards:shuffle(cards),found:0,open:[],matched:new Set(),secs,memo,coins:0,lock:false,live:false,done:false};
+    G.phase='pairsWait';G.sel=[];G.handId++;
+    document.body.classList.add('bonus');$('game').classList.add('pairs-mode');$('tableBox').classList.remove('glow');sfx.fanfare();confetti();
+    banner('⭐ PAIR HUNT ⭐',`5 in a row! Find the ${RULES.pairCount} pairs · ${secs}s`,true);
+    updateHud();$('grid').innerHTML='';$('phase').innerHTML='Bonus round!';setActions([['…','ghost',()=>{},true]]);
+    later(900,pairsMemo);
+  }
+  function renderPairs(down,deal){
+    const P=G.pairs,g=$('grid');g.innerHTML='';const {w,cols}=cardSize(P.cards.length);
+    g.style.gridTemplateColumns=`repeat(${cols},${w}px)`;g.style.transform='translate(-50%,-50%)';const fs=Math.max(14,Math.round(w*0.26));
+    P.cards.forEach((c,i)=>{const open=P.matched.has(i)||P.open.includes(i);const el=cardEl(c,{down:down&&!open,fs});el.style.width=w+'px';
+      if(P.matched.has(i))el.classList.add('matched');if(deal){el.classList.add('deal');el.style.animationDelay=(i*30)+'ms'}
+      el.onclick=()=>pairTap(i);g.appendChild(el)});
+  }
+  function pairsMemo(){
+    G.phase='pairsMemo';updateHud();renderPairs(false,true);sfx.flip();
+    $('phase').innerHTML=`Memorize! <span>${G.pairs.memo}s · ${RULES.pairCount} pairs</span>`;
+    runTimer(G.pairs.memo,pairsGo);setActions([['Ready','lav',()=>{stopTimer();pairsGo()}]]);
+  }
+  function pairsGo(){
+    if(!G||G.phase!=='pairsMemo')return;G.phase='pairsPlay';
+    [...$('grid').children].forEach((el,i)=>setTimeout(()=>{el.classList.add('down');if(i%3===0)sfx.flip()},i*25));
+    $('phase').innerHTML='Find the pairs! <span>tap two cards</span>';setActions([['…','ghost',()=>{},true]]);$('timeFill').style.width='100%';
+    later(G.pairs.cards.length*25+400,()=>{G.pairs.live=true;runTimer(G.pairs.secs,()=>pairsEnd(false))});
+  }
+  function pairTap(i){
+    const P=G&&G.pairs;if(!P||G.phase!=='pairsPlay'||!P.live||P.lock||PAUSED||P.matched.has(i)||P.open.includes(i))return;
+    const els=$('grid').children;els[i].classList.remove('down');sfx.flip();buzz(8);P.open.push(i);
+    if(P.open.length<2)return;
+    const [a,b]=P.open;
+    if(P.cards[a].r===P.cards[b].r){
+      P.matched.add(a);P.matched.add(b);P.open=[];P.found++;P.coins+=RULES.pairCoin;G.coins+=RULES.pairCoin;
+      els[a].classList.add('matched');els[b].classList.add('matched');sfx.good(P.found);pop(`+${RULES.pairCoin} 🪙`,'var(--good)');updateHud();
+      if(P.found===RULES.pairCount)pairsEnd(true);
+    }else{
+      P.lock=true;els[a].classList.add('wrong');els[b].classList.add('wrong');
+      later(650,()=>{els[a].classList.remove('wrong');els[b].classList.remove('wrong');els[a].classList.add('down');els[b].classList.add('down');P.open=[];P.lock=false});
+    }
+  }
+  function pairsEnd(clear){
+    const P=G.pairs;if(!P||P.done)return;P.done=true;P.live=false;stopTimer();G.phase='pairsDone';
+    [...$('grid').children].forEach((el,k)=>{el.classList.remove('down','wrong');if(!P.matched.has(k))el.classList.add('dim')});
+    let reward='';
+    if(clear){if(G.hearts<RULES.hearts){G.hearts++;reward='+❤️'}else{G.shields++;reward='+🛡️ Shield'} // full hearts: a Streak shield instead
+      confetti(36);sfx.heart();$('tableBox').classList.add('glow')}
+    $('phase').innerHTML=clear?`All ${RULES.pairCount} pairs! <span>+${P.coins} 🪙${reward?' · '+reward:''}</span>`
+      :`Time's up! <span>${P.found}/${RULES.pairCount} pairs · +${P.coins} 🪙</span>`;
+    if(reward)pop(reward,'var(--red)','sub2');
+    updateHud();
+    setActions([['Back to the table ▶','primary',()=>{if(G&&G.phase==='pairsDone'){G.phase='wait';endPairs()}}]]);
+  }
+  function endPairs(){
+    saveRun();G.pairs=null;document.body.classList.remove('bonus');$('game').classList.remove('pairs-mode');$('tableBox').classList.remove('glow');updateHud();
+    banner('Back to the table',G.streak?`🔥 streak ${G.streak} kept`:'');
+    if(G.stageHand>=RULES.handsPerStage) later(600,restStop); else later(600,nextHand);
+  }
+  function endBonus(){
+    stopTimer();const got=G.bonus?G.bonus.gained:0;G.bonus=null;G.phase='wait';G.handId++;document.body.classList.remove('bonus');updateHud();
+    banner(`Bonus over! +${got}`,'back to the table');
+    if(G.stageHand>=RULES.handsPerStage) later(600,restStop); else later(600,nextHand);
+  }
+
+  // ---------- Rest stop (spend streak coins) ----------
+  function restStop(){
+    stopTimer();G.phase='rest';
+    const nextStage=G.stage+1,nextSize=streakSize(nextStage);
+    $('restTitle').textContent=`🏕 Stage ${G.stage} cleared!`;
+    $('restNote').textContent=`Next: stage ${nextStage} · ${nextSize} cards${newLoop(nextStage)?' · a little faster':''}. Tap 🪙 to buy a helper, or ▶ to watch an ad for it:`;
+    renderShop();modal('restModal',true);sfx.fanfare();
+  }
+  function wallet(){return G.coins+Math.max(0,store.get('coins',0)-G.spentSaved)}
+  function renderShop(){
+    const w=wallet();$('wallet').textContent=`🪙 ${w} to spend`;
+    const items=[
+      {icon:'👁',name:'Peek',cost:RULES.peekCost,key:'peeks',what:'flip one card for a second'},
+      {icon:'✋',name:'Fold',cost:RULES.foldCost,key:'folds',what:'dims cards not in the best hand'},
+      {icon:'🛡️',name:'Shield',cost:RULES.shieldCost,key:'shields',what:'a miss keeps your streak'}
+    ].map(it=>({...it,ok:true,buy:()=>{G[it.key]++;sfx.coin()}}));
+    // same look as the booster screen and helper bar: round button, red count badge, name, then buy with coins or an ad
+    const box=$('shop');box.innerHTML='';box.className='sgrid';
+    items.forEach(it=>{const n=G[it.key]||0,can=w>=it.cost,need=HELPER_ADS[it.key],prog=(G.adProg&&G.adProg[it.key])||0;
+      const col=document.createElement('div');col.className='scol';
+      col.innerHTML=`<span class="bcirc">${it.icon}<span class="badge${n<1?' zero':''}">${n}</span></span><b>${it.name}</b><small>${it.what}</small>`;
+      const buy=document.createElement('button');buy.className='sbuy';buy.disabled=!can;buy.innerHTML=`🪙 ${it.cost}`;
+      buy.onclick=()=>{if(!can)return;spend(it.cost);it.buy();buzz(15);updateHud();renderShop();saveRun()};
+      const ad=document.createElement('button');ad.className='sad';const capped=adCapped(it.key);ad.disabled=capped;
+      ad.textContent=capped?'Ad limit reached':need>1?(prog?`▶ ${prog}/${need} ads`:`▶ ${need} ads`):'▶ Ad';
+      ad.onclick=()=>helperAd(HELPERS.find(h=>h.key===it.key));
+      col.appendChild(buy);col.appendChild(ad);box.appendChild(col)});
+  }
+  // spend run coins first, then saved coins
+  function spend(c){const fromRun=Math.min(G.coins,c);G.coins-=fromRun;G.spentSaved+=(c-fromRun)}
+  $('restGo').onclick=()=>{if(!G||G.phase!=='rest')return;modal('restModal',false);G.stage++;G.stageHand=0;G.phase='wait';saveRun();
+    const n=curSize();banner(`Stage ${G.stage}`,`${n} cards${newLoop(G.stage)?' · faster!':''}${n===12&&G.stage<=6?' · the biggest table':''}`);later(500,nextHand)};
+
+  // ---------- Pause / end ----------
+  const canPause=()=>G&&!G.over&&G.phase!=='rest'&&$('game').classList.contains('on');
+  function doPause(showSheet=true){if(!canPause()||PAUSED)return false;PAUSED=true;pauseBegan=performance.now();$('game').classList.add('paused');if(showSheet)modal('pauseModal',true);return true}
+  function doResume(){if(G&&G.chooseStart)G.chooseStart+=performance.now()-pauseBegan;PAUSED=false;guidePause=false;$('game').classList.remove('paused');modal('pauseModal',false)}
+  $('pauseBtn').onclick=()=>doPause(true);
+  $('resumeBtn').onclick=doResume;
+  $('gameHandsBtn').onclick=()=>{if(doPause(false))guidePause=true;modal('handsModal',true)};
+  function closeHands(){modal('handsModal',false);if(guidePause)doResume()}
+  $('handsClose').onclick=closeHands;
+  $('endRunBtn').onclick=()=>{PAUSED=false;$('game').classList.remove('paused');modal('pauseModal',false);endRun('Run ended')};
+  // app sent to background / phone locked: pause so the timer doesn't run out
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){saveRun();if(actx&&actx.state==='running')actx.suspend();if(canPause()&&!PAUSED){modal('handsModal',false);guidePause=false;doPause(true)}}
+    else if(actx&&SET.sound)actx.resume();
+  });
+  function setEndLabels(l){['endL2','endL3','endL4','endL5'].forEach((id,k)=>$(id).textContent=l[k]);$('endBonus').style.fontSize=''}
+  function endScoreRun(title){
+    const prevBest=store.get('sBest',0),best=Math.max(prevBest,G.score);store.set('sBest',best);
+    store.set('sBestStage',Math.max(store.get('sBestStage',0),G.stage));store.set('sRuns',store.get('sRuns',0)+1);
+    store.set('handsAll',store.get('handsAll',0)+G.hands);store.set('perfAll',store.get('perfAll',0)+G.perfects);
+    const isBest=G.score>prevBest&&prevBest>0;$('newBest').classList.toggle('on',isBest);
+    setEndLabels(['perfect hands','avg pick','hands played','best hand found']);
+    $('endTitle').textContent=title;$('endScore').textContent=G.score.toLocaleString();$('endStage').textContent=G.stage;
+    $('endStreak').textContent=G.perfects;$('endCoins').textContent=G.hands?Math.round(G.pctSum/G.hands):0;
+    $('endPerfect').textContent=G.hands;$('endBonus').textContent=G.bestCat>=0?CATS[G.bestCat]:'–';$('endBonus').style.fontSize='15px';
+    $('endBest').textContent=best.toLocaleString();
+    const used=BOOSTERS.filter(b=>G.boost[b.key]).map(b=>b.icon).join(' ');
+    $('rankUp').textContent=(isBest?'Your best Score-mode run!':`Best Score run: ${best.toLocaleString()}`)+(used?` · boosters ${used}`:'');
+    setTimeout(()=>{modal('endModal',true);if(isBest){confetti(36);sfx.fanfare()}},300);
+  }
+  function endRun(title){
+    if(!G||G.over) return;G.over=true;stopTimer();document.body.classList.remove('bonus');$('game').classList.remove('pairs-mode');
+    if(G.mode==='score') return endScoreRun(title);
+    clearRun();
+    setEndLabels(['best streak','🪙 earned','perfect hands','bonus rounds']);
+    const saved=Math.max(0,store.get('coins',0)-G.spentSaved)+G.coins;store.set('coins',saved);
+    const prev=store.get('total',0),total=prev+G.score;store.set('total',total);
+    const prevBest=store.get('bestRun',0),best=Math.max(prevBest,G.score);store.set('bestRun',best);
+    store.set('bestStage',Math.max(store.get('bestStage',0),G.stage));store.set('bestStreak',Math.max(store.get('bestStreak',0),G.bestStreak));
+    store.set('runs',store.get('runs',0)+1);store.set('handsAll',store.get('handsAll',0)+G.hands);store.set('perfAll',store.get('perfAll',0)+G.perfects);
+    const isBest=G.score>prevBest&&prevBest>0;
+    $('newBest').classList.toggle('on',isBest);
+    $('endTitle').textContent=title;$('endScore').textContent=G.score.toLocaleString();$('endStage').textContent=G.stage;$('endStreak').textContent=G.bestStreak;
+    $('endCoins').textContent=G.coins;$('endPerfect').textContent=`${G.perfects}`;$('endBonus').textContent=G.bonusCount;$('endBest').textContent=best.toLocaleString();
+    const r0=rankOf(prev),r1=rankOf(total);$('rankUp').textContent=r1>r0?`🎉 Rank up: ${RANKS[r1][1]}!`:`+${G.score.toLocaleString()} toward your rank`;
+    setTimeout(()=>{modal('endModal',true);if(r1>r0||isBest){confetti(36);sfx.fanfare()}},300);
+  }
+  $('againBtn').onclick=()=>{modal('endModal',false);if(lastMode==='score'){G=null;renderHome();show('home');openBoosts()}else startRun(lastMode)};
+  $('homeBtn').onclick=()=>{modal('endModal',false);G=null;renderHome();show('home')};
+  window.addEventListener('resize',()=>{if(!G||!$('game').classList.contains('on'))return;if(G.pairs)renderPairs(G.phase==='pairsPlay'&&G.pairs.live);else if(G.phase==='reveal')fitGrid();else if(G.grid)renderGrid(false)});
+
+  renderHome();
+  if(savedRun()&&!$('howModal').classList.contains('on'))offerContinue(); // a saved Streak run waiting: offer to continue
+  // offline + installable when served over http(s); not needed inside the native app shell
+  // only when the game runs as its own page (not inside an app's frame); never allowed to break the game
+  let framed=true;try{framed=window.self!==window.top}catch(e){}
+  if(!framed&&!window.Capacitor&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}})}
+  window.__mp5={state:()=>G,scoreHand,RULES,SIZES,eval5}; // for automated tests only
+})();
+</script>
+</body>
+</html>

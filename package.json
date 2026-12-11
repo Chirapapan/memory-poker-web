@@ -1,0 +1,24 @@
+{
+  "name": "memory-poker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Memory Poker - remember the cards, build the best hand.",
+  "scripts": {
+    "serve": "npx serve www",
+    "assets": "npx @capacitor/assets generate --iconBackgroundColor '#F6C6A8' --splashBackgroundColor '#FBF6EE'",
+    "sync": "npx cap sync",
+    "ios": "npx cap open ios",
+    "android": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/haptics": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
+    "@capacitor/status-bar": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.0.0"
+  }
+}
