@@ -1,6 +1,6 @@
 {
   "name": "memory-poker",
-  "version": "1.0.0",
+  "version": "1.36.0",
   "private": true,
   "description": "Memory Poker - remember the cards, build the best hand.",
   "scripts": {
@@ -15,7 +15,8 @@
     "@capacitor/core": "^7.0.0",
     "@capacitor/haptics": "^7.0.0",
     "@capacitor/ios": "^7.0.0",
-    "@capacitor/status-bar": "^7.0.0"
+    "@capacitor/status-bar": "^7.0.0",
+    "@capacitor-community/admob": "^7.0.0"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",

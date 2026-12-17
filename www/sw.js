@@ -1,5 +1,5 @@
 // Offline cache: the whole game works without a connection after the first visit.
-const CACHE = 'memory-poker-v29';
+const CACHE = 'memory-poker-v37';
 const FILES = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 

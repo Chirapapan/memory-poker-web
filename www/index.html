@@ -175,7 +175,7 @@
   .hcirc{position:relative;width:54px;height:54px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px #4A3F5522;transition:background .15s,box-shadow .15s,transform .12s}
   .hcirc i{font-style:normal;font-size:26px;line-height:1}
   .hchip small{font-size:11px;color:var(--soft);font-weight:700}
-  .hcount{position:absolute;top:-5px;right:-8px;min-width:24px;height:22px;padding:0 6px;border-radius:99px;background:#E5484D;color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 #0002}
+  .hcount{position:absolute;top:3px;left:calc(100% - 15px);min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#E5484D;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--paper)}
   .hchip.ready .hcirc{background:var(--sky)}
   .hchip.ready.flop .hcirc{background:var(--butter)}
   .hchip.on .hcirc{background:var(--mint);box-shadow:0 0 0 3px var(--gold),0 4px 10px #4A3F5522}
@@ -190,12 +190,37 @@
   .pc.matched .f{box-shadow:0 0 0 4px var(--good),0 3px 0 #0000001c}
   .pc.wrong .f{box-shadow:0 0 0 4px var(--bad),0 3px 0 #0000001c}
 
+  /* leaderboard */
+  .seg{display:grid;grid-template-columns:1fr 1fr;background:#fff;border-radius:14px;padding:4px;gap:4px;margin-top:10px;box-shadow:0 0 0 2px #4A3F5512 inset}
+  .seg button{background:none;border-radius:10px;padding:9px 4px;font-weight:800;font-size:15px;color:var(--soft)}
+  .seg button.on{background:var(--peach);color:var(--ink);box-shadow:0 2px 0 #0000001a}
+  .seg.small button{padding:6px 4px;font-size:13px}
+  .seg.small button.on{background:var(--lav)}
+  .lblist{margin-top:12px;background:#fff;border-radius:16px;min-height:220px;max-height:46vh;overflow:auto;-webkit-overflow-scrolling:touch}
+  .lbrow{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #4A3F5510;font-size:15px}
+  .lbrow:last-child{border-bottom:0}
+  .lbrow .rk{font-weight:800;color:var(--soft);text-align:center}
+  .lbrow .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lbrow .vl{font-weight:800;text-align:right;white-space:nowrap}
+  .lbrow .vl small{display:block;font-size:11px;color:var(--soft);font-weight:600}
+  .lbrow.me{background:var(--butter)}
+  .lbrow.top1 .rk{color:#C9971C}.lbrow.top2 .rk{color:#8E8E99}.lbrow.top3 .rk{color:#B9733B}
+  .lbgap{text-align:center;color:var(--soft);padding:2px 0;font-weight:800}
+  .lbmsg{padding:40px 18px;text-align:center;color:var(--soft);font-weight:600;line-height:1.4}
+  .lbme{text-align:center;color:var(--soft);font-size:13px;margin-top:8px;font-weight:600}
+  .lbme button,.lbline button{background:none;color:var(--ink);font-weight:800;text-decoration:underline;padding:0;font-size:inherit}
+  .lbline{text-align:center;font-weight:700;margin-top:8px;min-height:20px;font-size:15px}
+  .namebtn{background:var(--lav);border-radius:10px;padding:6px 12px;font-weight:800;font-size:14px;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nameinput{width:100%;margin-top:14px;font:inherit;font-size:20px;font-weight:700;padding:12px 14px;border-radius:14px;border:2px solid #4A3F5522;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
+  .nameinput:focus{outline:none;border-color:var(--lav)}
+  .nameerr{color:var(--red);font-size:13px;min-height:18px;margin:6px 0 0}
   /* Modals */
   .modal{position:absolute;inset:0;background:#4A3F5566;display:none;align-items:flex-end;justify-content:center;z-index:20}
   .modal.on{display:flex;animation:fadeIn .2s ease-out}
   .modal.on .sheet{animation:up .28s cubic-bezier(.2,.8,.3,1)}
   @keyframes up{from{transform:translateY(40px);opacity:.4}}
   #handsModal{z-index:25}
+  #lbModal{z-index:26} #nameModal{z-index:28}
   .sheet{background:var(--paper);width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:22px 22px calc(24px + var(--sb));max-height:92%;overflow:auto;-webkit-overflow-scrolling:touch}
   .sheet h2{margin:0 0 8px;font-weight:800}
   .sheet h3{margin:12px 0 4px;font-size:16px}
@@ -211,6 +236,7 @@
   .scol b{font-size:15px}
   .scol small{font-size:11.5px;color:var(--soft);line-height:1.25;min-height:29px}
   .badge.zero{background:#B9B2BF}
+  .scol .badge{top:5px;right:auto;left:calc(100% - 20px);min-width:24px;height:22px;padding:0 6px;font-size:13px;box-shadow:0 0 0 2px var(--paper)}
   .sbuy,.sad{width:100%;border-radius:12px;padding:8px 4px;font-weight:800;font-size:14px;box-shadow:0 2px 0 #0000001a}
   .sbuy{background:var(--butter)} .sbuy:disabled{opacity:.45}
   .sad:disabled{background:#D9D3DD;color:var(--soft);font-size:11.5px}
@@ -261,7 +287,10 @@
         <button class="iconbtn" id="setBtn" aria-label="Settings">⚙</button>
       </div>
       <div class="coins">🪙 <span id="coinVal">0</span></div>
-      <button class="iconbtn" id="handsBtn" aria-label="Hand guide">♠</button>
+      <div class="grp">
+        <button class="iconbtn" id="lbBtn" aria-label="Leaderboard">🏆</button>
+        <button class="iconbtn" id="handsBtn" aria-label="Hand guide">♠</button>
+      </div>
     </div>
     <div class="logo"><h1>Memory Poker</h1><p>Remember the cards. Build the best hand. <br>How far can you go?</p></div>
     <div class="fan" id="fan"></div>
@@ -320,6 +349,7 @@
         <li><b>🗺 Stages.</b> Every 6 hands is a new stage. The table changes size: 4 → 6 → 9 cards, then 6 → 9 → 12 cards on every loop after, a bit faster each time.</li>
         <li><b>🏕 Rest stop.</b> After each stage, spend coins on 3 helpers: 👁 Peek (flip one card for a second), ✋ Fold (dims cards not in the best hand) and 🛡️ Streak shield (switch it on during a hand: if you miss, your streak is kept; it's used up either way). Hearts can't be bought: earn them by playing well. No coins? Each helper can also be earned by watching an ad, at the rest stop only (ads give at most 2 Shields per run).</li>
         <li><b>🏆 Rank.</b> Your score from every run adds up and raises your rank.</li>
+        <li><b>🏆 Leaderboard.</b> Tap 🏆 on the home screen to see today's and all-time best players in both modes. Pick a name to join.</li>
       </ul>
       <h3>📈 Score mode</h3>
       <ul>
@@ -359,6 +389,7 @@
       <h2>Settings</h2>
       <div class="setrow"><span>🔊 Sound</span><button class="toggle" id="tSound" aria-label="Sound"></button></div>
       <div class="setrow"><span>📳 Vibration</span><button class="toggle" id="tHaptic" aria-label="Vibration"></button></div>
+      <div class="setrow" id="lbNameRow"><span>🏆 Leaderboard name</span><button class="namebtn" id="lbNameBtn">Add</button></div>
       <h3>Your stats</h3>
       <div class="grid3" style="margin-top:6px">
         <div><b id="sRuns">0</b><span>runs</span></div>
@@ -367,7 +398,7 @@
       </div>
       <button class="btn danger" id="resetBtn">Reset all progress</button>
       <button class="btn primary" id="setClose">Done</button>
-      <div class="ver">Memory Poker · v1.28</div>
+      <div class="ver">Memory Poker · v1.36</div>
     </div>
   </div>
 
@@ -444,6 +475,30 @@
     </div>
   </div>
 
+  <!-- LEADERBOARD -->
+  <div class="modal closable" id="lbModal">
+    <div class="sheet lbsheet">
+      <h2>🏆 Leaderboard</h2>
+      <div class="seg" id="lbMode"><button data-v="streak">🔥 Streak</button><button data-v="score">📈 Score</button></div>
+      <div class="seg small" id="lbPeriod"><button data-v="today">Today</button><button data-v="all">All time</button></div>
+      <div class="lblist" id="lbList"></div>
+      <div class="lbme" id="lbMe"></div>
+      <button class="btn primary" id="lbClose">Close</button>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD NAME -->
+  <div class="modal" id="nameModal">
+    <div class="sheet">
+      <h2>Your leaderboard name</h2>
+      <p style="margin:0;color:var(--soft)">Shown next to your scores. 2–16 characters.</p>
+      <input class="nameinput" id="nameInput" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your name">
+      <p class="nameerr" id="nameErr"></p>
+      <button class="btn primary" id="nameSave">Save</button>
+      <button class="btn ghost" id="nameLater">Not now</button>
+    </div>
+  </div>
+
   <!-- RESULTS -->
   <div class="modal" id="endModal">
     <div class="sheet">
@@ -462,6 +517,7 @@
         <div><b id="endBest">0</b><span>best run</span></div>
       </div>
       <div class="rankup" id="rankUp"></div>
+      <div class="lbline" id="lbLine"></div>
       <button class="btn primary" id="againBtn">▶ Play again</button>
       <button class="btn ghost" id="homeBtn">Home</button>
     </div>
@@ -471,6 +527,19 @@
 <script>
 (function(){
   const $=id=>document.getElementById(id);
+  // ---------- Online services: fill these in (see APP-SETUP.md). Empty = feature switched off ----------
+  const CONFIG={
+    // Supabase: Dashboard -> Project Settings -> API Keys. The publishable key is safe to ship in the app.
+    supabaseUrl:'',            // e.g. 'https://abcdefgh.supabase.co'
+    supabaseKey:'',            // e.g. 'sb_publishable_...'
+    // AdMob rewarded ad unit ids. Google's official test ids until your own are ready (test ads never pay).
+    admob:{
+      ios:{rewarded:'ca-app-pub-3940256099942544/1712485313'},
+      android:{rewarded:'ca-app-pub-3940256099942544/5224354917'},
+      testing:true,            // set to false for the store release, after putting in your own ids
+    },
+  };
+  const APP_VERSION='1.36';
   const store={get(k,d){try{const v=localStorage.getItem('mp5e_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
                set(k,v){try{localStorage.setItem('mp5e_'+k,JSON.stringify(v))}catch(e){}}};
   const R=()=>Math.random();
@@ -646,7 +715,7 @@
     // were cut (they gave away the core skills: reading the best hand, memorizing before the table is known)
     peekCost:5,readCost:8,foldCost:12,flopCost:15,shieldCost:25,maxPeeks:Infinity,fold:{4:1,6:2,9:3,12:4},
     // Pair Hunt bonus round: separate from the main game (no effect on streak or score)
-    pairCount:10,pairSecs:25,pairMemo:8,pairMemoMin:4,pairCoin:1};
+    pairCount:10,pairSecs:25,pairSpread:[{max:2},{},{min:2},{min:3}],pairMemo:8,pairMemoMin:4,pairCoin:1};
   const RANKS=[[0,'Rookie'],[1600,'Card Spotter'],[5000,'Sharp Eye'],[12000,'Memory Keeper'],[25000,'Card Whisperer'],[50000,'Memory Ace'],[100000,'Legend']];
   const rankOf=t=>{let i=0;while(i+1<RANKS.length&&t>=RANKS[i+1][0])i++;return i};
 
@@ -712,6 +781,7 @@
     store.set('total',store.get('total',0)+(o.score||0));store.set('bestRun',Math.max(store.get('bestRun',0),o.score||0));
     store.set('bestStage',Math.max(store.get('bestStage',0),o.stage||0));store.set('bestStreak',Math.max(store.get('bestStreak',0),o.bestStreak||0));
     store.set('runs',store.get('runs',0)+1);clearRun();
+    if(LB.on&&(o.score||o.bestStreak)){lbQueue({mode:'streak',score:o.score||0,stage:o.stage||1,streak:o.bestStreak||0});lbFlush()}
   }
   function offerContinue(){const o=savedRun();if(!o)return false;
     $('contNote').textContent=`Stage ${o.stage} · 🔥 ${o.streak} streak · ${'❤️'.repeat(Math.max(0,o.hearts))} · ★ ${o.score.toLocaleString()}`;
@@ -760,8 +830,39 @@
   // placeholder ad: a short countdown, then +1 of that booster (real ads come with the app build)
   // one placeholder ad for every reward in the game (a real ad network replaces this in the app build;
   // its "ad completed" callback then grants the reward)
+  // ---------- Rewarded ads ----------
+  // In the iOS/Android app: Google AdMob rewarded ads (with the EU consent form and Apple's tracking prompt).
+  // In a web browser (GitHub Pages, Claude preview): a 3-second placeholder, so the game can be tested anywhere.
+  const NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+  const AdMobP=NATIVE&&Capacitor.Plugins?Capacitor.Plugins.AdMob:null;
+  const ADS={ready:false,loading:false,earned:false,started:false};
+  const rewardedId=()=>{const pf=Capacitor.getPlatform();return (CONFIG.admob[pf]||{}).rewarded};
+  async function adsStart(){
+    if(!AdMobP||ADS.started)return;ADS.started=true;
+    try{
+      await AdMobP.initialize({initializeForTesting:CONFIG.admob.testing});
+      // EU/UK: Google's consent form (UMP) first, then Apple's tracking prompt on iOS
+      try{const info=await AdMobP.requestConsentInfo();
+        if(info&&info.isConsentFormAvailable&&String(info.status).toUpperCase()==='REQUIRED')await AdMobP.showConsentForm()}catch(e){}
+      if(Capacitor.getPlatform()==='ios'){try{const t=await AdMobP.trackingAuthorizationStatus();
+        if(t&&t.status==='notDetermined')await AdMobP.requestTrackingAuthorization()}catch(e){}}
+      const on=(ev,fn)=>{try{AdMobP.addListener(ev,fn)}catch(e){}};
+      on('onRewardedVideoAdReward',()=>{ADS.earned=true});
+      on('onRewardedVideoAdDismissed',()=>{if(ADS.closed)ADS.closed()});
+      on('onRewardedVideoAdFailedToShow',()=>{if(ADS.closed)ADS.closed()});
+      on('onRewardedVideoAdFailedToLoad',()=>{ADS.ready=false;ADS.loading=false;setTimeout(adsLoad,30000)});
+      adsLoad();
+    }catch(e){ADS.started=false}
+  }
+  async function adsLoad(){
+    if(!AdMobP||ADS.ready||ADS.loading)return;ADS.loading=true;
+    try{await AdMobP.prepareRewardVideoAd({adId:rewardedId(),isTesting:CONFIG.admob.testing});ADS.ready=true}
+    catch(e){ADS.ready=false;setTimeout(adsLoad,30000)}
+    finally{ADS.loading=false}
+  }
   let adRun=0;
   function playAd(reward,onReward,onCancel){
+    if(AdMobP)return playNativeAd(reward,onReward,onCancel);
     const id=++adRun;if(G)G.inAd=true;saveRun();
     modal('adModal',true);$('adTitle').textContent='Ad playing…';$('adDone').disabled=true;$('adDone').textContent='Collect';
     const finish=()=>{if(G)G.inAd=false;modal('adModal',false)};
@@ -771,6 +872,20 @@
       if(p<1){requestAnimationFrame(f);return}
       $('adTitle').textContent=`Reward: ${reward}`;$('adDone').disabled=false;$('adDone').textContent='Collect';
       $('adDone').onclick=()=>{finish();sfx.coin();onReward();saveRun()}})(t0);
+  }
+  async function playNativeAd(reward,onReward,onCancel){
+    if(!ADS.ready){pop('No ad available right now · try again soon','var(--soft)','sub2');adsLoad();if(onCancel)onCancel();return}
+    if(G)G.inAd=true;saveRun();ADS.ready=false;ADS.earned=false;
+    if(actx&&actx.state==='running')actx.suspend();
+    let item=null;
+    // the ad ends when it is closed, whichever comes first: the plugin's answer or its 'closed' event
+    await Promise.race([AdMobP.showRewardVideoAd().then(x=>{item=x}).catch(()=>{}),new Promise(r=>{ADS.closed=r})]);
+    ADS.closed=null;await new Promise(r=>setTimeout(r,300));
+    if(actx&&SET.sound)actx.resume();
+    if(G)G.inAd=false;
+    const earned=ADS.earned||!!(item&&item.amount>0);
+    if(earned){sfx.coin();onReward();pop(`Reward: ${reward}`,'var(--good)','sub2')}else if(onCancel)onCancel();
+    saveRun();adsLoad();
   }
   function watchAd(b){
     playAd(`+1 ${b.icon} ${b.name}`,()=>{const own=owned();own[b.key]=(own[b.key]||0)+1;store.set('boosters',own);picked[b.key]=true;renderBoosts()});
@@ -1021,7 +1136,7 @@
       const go=[dead?'See results':out.meterFull?'⭐ Bonus round!':'Next hand','primary',()=>{if(G&&G.phase==='reveal'){G.phase='wait';next()}}];
       // a lost streak stays lost; only a nearly full star meter (3-4 stars) can be kept with one ad
       if(!perfect&&!dead&&!out.shieldUsed&&prev.meter>=3){const st='⭐'.repeat(prev.meter);
-        setActions([[`▶ Keep ${st}`,'mint',()=>playAd(`keep your ${st}`,()=>{
+        setActions([[`▶ Keep ${prev.meter} ⭐`,'mint',()=>playAd(`keep your ${st}`,()=>{
           G.meter=prev.meter;updateHud();pop(`${st} kept!`,'var(--good)');setActions([go]);saveRun()})],go]);}
       else setActions([go]);
     }
@@ -1076,11 +1191,28 @@
       const a=R()*Math.PI*2,d=90+R()*140;c.style.setProperty('--dx',Math.cos(a)*d+'px');c.style.setProperty('--dy',Math.sin(a)*d+60+'px');c.style.setProperty('--r',(R()*720-360)+'deg');app.appendChild(c);setTimeout(()=>c.remove(),1400)}}
 
   // ---------- Pair Hunt bonus round (separate from the main game) ----------
+  // lay the pairs on the grid: {max:2} keeps both cards of every pair within 2 steps (easy),
+  // {min:n} keeps them at least n steps apart (hard), {} is fully random
+  function layPairs(pairs,cols,rule){
+    const n=pairs.length*2,dist=(a,b)=>Math.abs(a%cols-b%cols)+Math.abs(Math.floor(a/cols)-Math.floor(b/cols));
+    const place=pos=>{const out=new Array(n);pairs.forEach((p,q)=>{out[pos[2*q]]=p[0];out[pos[2*q+1]]=p[1]});return out};
+    if(rule.max)for(let t=0;t<500;t++){const free=new Set([...Array(n).keys()]),pos=[];let ok=true;
+      for(let q=0;q<pairs.length&&ok;q++){const a=shuffle([...free])[0];free.delete(a);const near=shuffle([...free].filter(b=>dist(a,b)<=rule.max));
+        if(!near.length){ok=false;break}free.delete(near[0]);pos.push(a,near[0])}
+      if(ok)return place(pos)}
+    if(rule.min)for(let d=rule.min;d>=1;d--)for(let t=0;t<4000;t++){const pos=shuffle([...Array(n).keys()]);
+      if(pairs.every((_,q)=>dist(pos[2*q],pos[2*q+1])>=d))return place(pos)}
+    return shuffle(pairs.flat());
+  }
   function startBonus(){
     const secs=RULES.pairSecs,memo=Math.max(RULES.pairMemoMin,RULES.pairMemo-G.bonusCount);
     G.bonusCount++;
-    const cards=[];shuffle([2,3,4,5,6,7,8,9,10,11,12,13,14]).slice(0,RULES.pairCount).forEach(r=>{const su=shuffle([0,1,2,3]);cards.push({r,s:su[0]},{r,s:su[1]})});
-    G.pairs={cards:shuffle(cards),found:0,open:[],matched:new Set(),secs,memo,coins:0,lock:false,live:false,done:false};
+    // Pair Hunt levels (hidden from the player): each round in a run is harder. Less memorize time (above), and the two cards of a pair
+    // are laid further apart: level 1 close together, level 2 random, level 3 never side by side, level 4+ at least 3 steps apart
+    const lvl=G.bonusCount,rule=RULES.pairSpread[Math.min(lvl,RULES.pairSpread.length)-1];
+    const pairs=[];shuffle([2,3,4,5,6,7,8,9,10,11,12,13,14]).slice(0,RULES.pairCount).forEach(r=>{const su=shuffle([0,1,2,3]);pairs.push([{r,s:su[0]},{r,s:su[1]}])});
+    const cards=layPairs(pairs,SIZES[RULES.pairCount*2].cols,rule);
+    G.pairs={level:lvl,cards,found:0,open:[],matched:new Set(),secs,memo,coins:0,lock:false,live:false,done:false};
     G.phase='pairsWait';G.sel=[];G.handId++;
     document.body.classList.add('bonus');$('game').classList.add('pairs-mode');$('tableBox').classList.remove('glow');sfx.fanfare();confetti();
     banner('⭐ PAIR HUNT ⭐',`5 in a row! Find the ${RULES.pairCount} pairs · ${secs}s`,true);
@@ -1203,6 +1335,7 @@
     $('endBest').textContent=best.toLocaleString();
     const used=BOOSTERS.filter(b=>G.boost[b.key]).map(b=>b.icon).join(' ');
     $('rankUp').textContent=(isBest?'Your best Score-mode run!':`Best Score run: ${best.toLocaleString()}`)+(used?` · boosters ${used}`:'');
+    lbAfterRun('score',G.score,G.stage,G.perfects);
     setTimeout(()=>{modal('endModal',true);if(isBest){confetti(36);sfx.fanfare()}},300);
   }
   function endRun(title){
@@ -1220,11 +1353,99 @@
     $('endTitle').textContent=title;$('endScore').textContent=G.score.toLocaleString();$('endStage').textContent=G.stage;$('endStreak').textContent=G.bestStreak;
     $('endCoins').textContent=G.coins;$('endPerfect').textContent=`${G.perfects}`;$('endBonus').textContent=G.bonusCount;$('endBest').textContent=best.toLocaleString();
     const r0=rankOf(prev),r1=rankOf(total);$('rankUp').textContent=r1>r0?`🎉 Rank up: ${RANKS[r1][1]}!`:`+${G.score.toLocaleString()} toward your rank`;
+    lbAfterRun('streak',G.score,G.stage,G.bestStreak);
     setTimeout(()=>{modal('endModal',true);if(r1>r0||isBest){confetti(36);sfx.fanfare()}},300);
   }
   $('againBtn').onclick=()=>{modal('endModal',false);if(lastMode==='score'){G=null;renderHome();show('home');openBoosts()}else startRun(lastMode)};
   $('homeBtn').onclick=()=>{modal('endModal',false);G=null;renderHome();show('home')};
   window.addEventListener('resize',()=>{if(!G||!$('game').classList.contains('on'))return;if(G.pairs)renderPairs(G.phase==='pairsPlay'&&G.pairs.live);else if(G.phase==='reveal')fitGrid();else if(G.grid)renderGrid(false)});
+
+
+  // ---------- Leaderboard (Supabase) ----------
+  // No login: each phone gets a secret random id and the player picks a display name.
+  const LB={on:!!(CONFIG.supabaseUrl&&CONFIG.supabaseKey),mode:'streak',period:'today'};
+  function deviceId(){let id=store.get('deviceId',null);
+    if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^(Math.random()*16>>c/4)).toString(16));store.set('deviceId',id)}
+    return id}
+  const lbName=()=>store.get('lbName','');
+  async function lbCall(fn,body){
+    const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);
+    try{const r=await fetch(`${CONFIG.supabaseUrl.replace(/\/$/,'')}/rest/v1/rpc/${fn}`,{method:'POST',signal:ctl.signal,
+        headers:{'apikey':CONFIG.supabaseKey,'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const txt=await r.text();let data=null;try{data=JSON.parse(txt)}catch(e){}
+      if(!r.ok){const e=new Error((data&&data.message)||('HTTP '+r.status));e.server=true;throw e}
+      return data}
+    finally{clearTimeout(t)}
+  }
+  // finished runs wait in a queue until they reach the server (offline, or no name yet)
+  function lbQueue(run){const q=store.get('lbQueue',[]);q.push(run);store.set('lbQueue',q.slice(-10))}
+  let lbFlushing=false;
+  async function lbFlush(onResult){
+    if(!LB.on||!lbName()||lbFlushing)return;lbFlushing=true;
+    try{let q=store.get('lbQueue',[]);
+      while(q.length){const run=q[0];
+        try{const res=await lbCall('submit_score',{p_device:deviceId(),p_name:lbName(),p_mode:run.mode,p_score:run.score,p_stage:run.stage,p_streak:run.streak,p_version:APP_VERSION});
+          q.shift();store.set('lbQueue',q);if(onResult&&!q.length)onResult(res)}
+        catch(e){if(e.server&&/too fast/.test(e.message)){await new Promise(r=>setTimeout(r,5500));continue}
+          if(e.server){q.shift();store.set('lbQueue',q);continue} // rejected run (e.g. impossible score): drop it
+          break} // offline: try again later
+        if(q.length)await new Promise(r=>setTimeout(r,5500));
+        q=store.get('lbQueue',[]);}
+    }finally{lbFlushing=false}
+  }
+  // called when a run ends: queue it, send it, and show the ranks on the results screen
+  function lbAfterRun(mode,score,stage,streak){
+    const line=$('lbLine');line.innerHTML='';
+    if(!LB.on)return;
+    lbQueue({mode,score,stage,streak});
+    if(!lbName()){line.innerHTML='🏆 <button id="lbJoin">Add your name to the leaderboard</button>';$('lbJoin').onclick=()=>askName(()=>lbAfterSend(mode));return}
+    lbAfterSend(mode);
+  }
+  function lbAfterSend(mode){const line=$('lbLine');line.textContent='🏆 Sending to the leaderboard…';
+    lbFlush((res)=>{if(!res)return;line.innerHTML='';const b=document.createElement('button');
+      b.textContent=`🏆 #${res.today} today · #${res.alltime} all time`;b.onclick=()=>openLb(mode,'today');line.appendChild(b)})
+    .then(()=>{if(/Sending/.test(line.textContent))line.textContent=navigator.onLine===false?'🏆 Offline: your score will be sent later':'🏆 Score saved'})}
+  function askName(after){
+    $('nameInput').value=lbName();$('nameErr').textContent='';modal('nameModal',true);setTimeout(()=>$('nameInput').focus(),250);
+    $('nameSave').onclick=()=>{const v=$('nameInput').value.replace(/[<>&"'\u0000-\u001f]/g,'').trim();
+      if(v.length<2||v.length>16){$('nameErr').textContent='Use 2 to 16 characters.';return}
+      store.set('lbName',v);modal('nameModal',false);renderLbName();if(after)after()};
+    $('nameLater').onclick=()=>modal('nameModal',false);
+  }
+  $('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('nameSave').click()});
+  function renderLbName(){$('lbNameRow').style.display=LB.on?'':'none';$('lbNameBtn').textContent=lbName()||'Add'}
+  $('lbNameBtn').onclick=()=>askName(()=>lbFlush());
+  function openLb(mode,period){if(mode)LB.mode=mode;if(period)LB.period=period;modal('lbModal',true);renderLb()}
+  let lbReq=0;
+  async function renderLb(){
+    ['lbMode','lbPeriod'].forEach(id=>[...$(id).children].forEach(b=>b.classList.toggle('on',b.dataset.v===(id==='lbMode'?LB.mode:LB.period))));
+    const list=$('lbList'),me=$('lbMe');me.innerHTML='';
+    if(!LB.on){list.innerHTML='<div class="lbmsg">The leaderboard is coming soon.</div>';return}
+    me.innerHTML=lbName()?`Playing as <b></b> · <button id="lbRename">Change</button>`:'<button id="lbRename">Add your name</button> to appear here';
+    if(lbName())me.querySelector('b').textContent=lbName();
+    $('lbRename').onclick=()=>askName(()=>{lbFlush().then(renderLb)});
+    list.innerHTML='<div class="lbmsg">Loading…</div>';const id=++lbReq;
+    try{const rows=await lbCall('get_leaderboard',{p_mode:LB.mode,p_period:LB.period,p_device:deviceId(),p_limit:50});
+      if(id!==lbReq)return;
+      if(!rows||!rows.length){list.innerHTML=`<div class="lbmsg">No scores yet${LB.period==='today'?' today':''}.<br>Be the first!</div>`;return}
+      list.innerHTML='';let prev=0;
+      rows.forEach(r=>{if(prev&&r.rank>prev+1){const g=document.createElement('div');g.className='lbgap';g.textContent='⋯';list.appendChild(g)}prev=r.rank;
+        const row=document.createElement('div');row.className='lbrow'+(r.is_me?' me':'')+(r.rank<=3?' top'+r.rank:'');
+        const rk=document.createElement('span');rk.className='rk';rk.textContent=r.rank<=3?['🥇','🥈','🥉'][r.rank-1]:r.rank;
+        const nm=document.createElement('span');nm.className='nm';nm.textContent=r.name+(r.is_me?' (you)':'');
+        const vl=document.createElement('span');vl.className='vl';
+        vl.innerHTML=LB.mode==='streak'?`🔥 ${r.best_streak}<small>${r.score.toLocaleString()} pts</small>`:`${r.score.toLocaleString()}<small>stage ${r.stage}</small>`;
+        row.append(rk,nm,vl);list.appendChild(row)});
+      const mine=list.querySelector('.me');if(mine)mine.scrollIntoView({block:'nearest'});
+    }catch(e){if(id!==lbReq)return;list.innerHTML='<div class="lbmsg">Can\'t reach the leaderboard right now.<br>Check your connection and try again.</div>'}
+  }
+  ['lbMode','lbPeriod'].forEach(id=>[...$(id).children].forEach(b=>b.onclick=()=>{if(id==='lbMode')LB.mode=b.dataset.v;else LB.period=b.dataset.v;sfx.pick();renderLb()}));
+  $('lbBtn').onclick=()=>openLb();
+  $('lbClose').onclick=()=>modal('lbModal',false);
+  renderLbName();
+  if(AdMobP)setTimeout(adsStart,1200);
+  if(LB.on)setTimeout(()=>lbFlush(),3000); // send anything left from an offline run
+  window.addEventListener('online',()=>lbFlush());
 
   renderHome();
   if(savedRun()&&!$('howModal').classList.contains('on'))offerContinue(); // a saved Streak run waiting: offer to continue

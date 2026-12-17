@@ -1,11 +1,19 @@
 {
-  "appId": "com.yourname.memorypoker",
+  "appId": "com.chirapapan.memorypoker",
   "appName": "Memory Poker",
   "webDir": "www",
   "backgroundColor": "#FBF6EE",
-  "ios": { "contentInset": "never" },
-  "android": { "allowMixedContent": false },
+  "ios": {
+    "contentInset": "never"
+  },
+  "android": {
+    "allowMixedContent": false
+  },
   "plugins": {
-    "StatusBar": { "style": "LIGHT", "backgroundColor": "#FBF6EE", "overlaysWebView": true }
+    "StatusBar": {
+      "style": "LIGHT",
+      "backgroundColor": "#FBF6EE",
+      "overlaysWebView": true
+    }
   }
 }

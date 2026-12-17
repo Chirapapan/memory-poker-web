@@ -4,23 +4,32 @@
 
 Remember the cards, then build the best poker hand. A mobile web game designed and produced by Chirapapan Puangpai.
 
-- **🔥 Streak mode:** 3 hearts, find the perfect hand again and again. Tables grow 4 → 6 → 9 → 12 cards, a Pair Hunt bonus round every 5 perfect hands, helpers bought at the rest stop with coins or rewarded ads.
+- **🔥 Streak mode:** 3 hearts, find the perfect hand again and again. Tables grow 4 → 6 → 9 → 12 cards, a Pair Hunt bonus round every 5 perfect hands, helpers bought at the rest stop with coins or rewarded ads, and an online leaderboard.
 - **📈 Score mode:** 1 life, every pick scores 0–100 for how close it is to the best hand, tables grow to 20 cards, a bust zone that rises, a speed bonus and pre-run boosters.
 
 ---
 
-## App package (v1.28)
+## App package (v1.36)
 
-The game is one file, `www/index.html`. It works offline, keeps progress on the device,
-and needs no server or account. Everything else here wraps it as an app.
+The game is one file, `www/index.html`. It works offline and keeps progress on the device.
+Online extras, both switched on in the `CONFIG` block at the top of the game's script:
+- **Leaderboard** (Supabase): Streak and Score mode, today and all time. Off until the Supabase URL and key are filled in.
+- **Rewarded ads** (Google AdMob) in the iOS/Android app, with the EU consent form and Apple's tracking prompt.
+  In a web browser the game shows a 3-second placeholder instead.
+
+**Release steps (accounts, Xcode, App Store Connect): see `APP-SETUP.md`.**
 
 ```
 www/                  the game (this folder is what ships)
-  index.html          game
+  index.html          game (CONFIG at the top of the script)
+  privacy.html        privacy policy (App Store needs its URL)
   manifest.webmanifest, sw.js, icons/   installable web app + offline
+supabase/leaderboard.sql   leaderboard database: paste into the Supabase SQL editor
+native/               Info.plist lines for AdMob, Android notes
 assets/               icon.svg, icon-1024.png (store icon), splash.png
-capacitor.config.json native app settings (iOS + Android)
-package.json          build scripts
+capacitor.config.json native app settings (app id com.chirapapan.memorypoker)
+package.json          build scripts + plugins (Capacitor 7, AdMob)
+APP-SETUP.md          step-by-step: Supabase, AdMob, Xcode, App Store Connect
 ```
 
 ## 1. Try it on your phone now (web app)
