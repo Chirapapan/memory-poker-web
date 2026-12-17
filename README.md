@@ -13,7 +13,7 @@ Remember the cards, then build the best poker hand. A mobile web game designed a
 
 The game is one file, `www/index.html`. It works offline and keeps progress on the device.
 Online extras, both switched on in the `CONFIG` block at the top of the game's script:
-- **Leaderboard** (Supabase): Streak and Score mode, today and all time. Off until the Supabase URL and key are filled in.
+- **Daily leaderboard** (Supabase): Streak and Score mode, resets every day; the top 3 win helpers (Streak) or boosters (Score).
 - **Rewarded ads** (Google AdMob) in the iOS/Android app, with the EU consent form and Apple's tracking prompt.
   In a web browser the game shows a 3-second placeholder instead.
 

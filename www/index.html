@@ -207,6 +207,16 @@
   .lbrow.top1 .rk{color:#C9971C}.lbrow.top2 .rk{color:#8E8E99}.lbrow.top3 .rk{color:#B9733B}
   .lbgap{text-align:center;color:var(--soft);padding:2px 0;font-weight:800}
   .lbmsg{padding:40px 18px;text-align:center;color:var(--soft);font-weight:600;line-height:1.4}
+  .lbinfo{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:13px;font-weight:700;color:var(--soft)}
+  .lbinfo #lbReset{white-space:nowrap}
+  .lbrow .nm small{display:block;font-size:12px;font-weight:600;color:var(--soft)}
+  .lbyday{text-align:center;color:var(--soft);font-size:13px;font-weight:600;margin-top:8px;min-height:18px}
+  .rwitem{background:#fff;border-radius:16px;padding:12px 14px;margin-top:10px;box-shadow:0 3px 0 #0000000f}
+  .rwitem b{display:block;font-size:16px}
+  .rwitem span{display:block;font-size:22px;margin-top:4px;letter-spacing:1px}
+  .rwitem small{color:var(--soft);font-size:13px;font-weight:600}
+  .modebtn small.bank{color:var(--ink);font-weight:800}
+  #rewardModal{z-index:27}
   .lbme{text-align:center;color:var(--soft);font-size:13px;margin-top:8px;font-weight:600}
   .lbme button,.lbline button{background:none;color:var(--ink);font-weight:800;text-decoration:underline;padding:0;font-size:inherit}
   .lbline{text-align:center;font-weight:700;margin-top:8px;min-height:20px;font-size:15px}
@@ -300,7 +310,7 @@
       <div class="bar"><i id="rankBar"></i></div>
     </div>
     <div class="modes">
-      <button class="btn primary modebtn" id="playBtn"><b>🔥 Streak</b><small>3 hearts · stay perfect</small><small class="mb" id="streakBest"></small></button>
+      <button class="btn primary modebtn" id="playBtn"><b>🔥 Streak</b><small>3 hearts · stay perfect</small><small class="mb" id="streakBest"></small><small class="mb bank" id="streakBank"></small></button>
       <button class="btn mint modebtn" id="scoreBtn"><b>📈 Score</b><small>1 life · tables grow</small><small class="mb" id="scoreBest"></small></button>
     </div>
   </section>
@@ -349,7 +359,7 @@
         <li><b>🗺 Stages.</b> Every 6 hands is a new stage. The table changes size: 4 → 6 → 9 cards, then 6 → 9 → 12 cards on every loop after, a bit faster each time.</li>
         <li><b>🏕 Rest stop.</b> After each stage, spend coins on 3 helpers: 👁 Peek (flip one card for a second), ✋ Fold (dims cards not in the best hand) and 🛡️ Streak shield (switch it on during a hand: if you miss, your streak is kept; it's used up either way). Hearts can't be bought: earn them by playing well. No coins? Each helper can also be earned by watching an ad, at the rest stop only (ads give at most 2 Shields per run).</li>
         <li><b>🏆 Rank.</b> Your score from every run adds up and raises your rank.</li>
-        <li><b>🏆 Leaderboard.</b> Tap 🏆 on the home screen to see today's and all-time best players in both modes. Pick a name to join.</li>
+        <li><b>🏆 Leaderboard.</b> Tap 🏆 on the home screen for today's best players in both modes. It resets every day, and the top 3 win rewards: helpers for your next Streak run, boosters for Score mode. You get a random name; change it any time.</li>
       </ul>
       <h3>📈 Score mode</h3>
       <ul>
@@ -398,7 +408,7 @@
       </div>
       <button class="btn danger" id="resetBtn">Reset all progress</button>
       <button class="btn primary" id="setClose">Done</button>
-      <div class="ver">Memory Poker · v1.36</div>
+      <div class="ver">Memory Poker · v1.38 · Winever Games</div>
     </div>
   </div>
 
@@ -478,19 +488,29 @@
   <!-- LEADERBOARD -->
   <div class="modal closable" id="lbModal">
     <div class="sheet lbsheet">
-      <h2>🏆 Leaderboard</h2>
+      <h2>🏆 Daily leaderboard</h2>
       <div class="seg" id="lbMode"><button data-v="streak">🔥 Streak</button><button data-v="score">📈 Score</button></div>
-      <div class="seg small" id="lbPeriod"><button data-v="today">Today</button><button data-v="all">All time</button></div>
+      <div class="lbinfo"><span id="lbPrizes"></span><span id="lbReset"></span></div>
       <div class="lblist" id="lbList"></div>
+      <div class="lbyday" id="lbYday"></div>
       <div class="lbme" id="lbMe"></div>
       <button class="btn primary" id="lbClose">Close</button>
+    </div>
+  </div>
+
+  <!-- DAILY REWARDS -->
+  <div class="modal" id="rewardModal">
+    <div class="sheet">
+      <h2 style="text-align:center">🎁 Leaderboard reward!</h2>
+      <div id="rewardList"></div>
+      <button class="btn primary" id="rewardGo">Collect</button>
     </div>
   </div>
 
   <!-- LEADERBOARD NAME -->
   <div class="modal" id="nameModal">
     <div class="sheet">
-      <h2>Your leaderboard name</h2>
+      <h2>Change your name</h2>
       <p style="margin:0;color:var(--soft)">Shown next to your scores. 2–16 characters.</p>
       <input class="nameinput" id="nameInput" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your name">
       <p class="nameerr" id="nameErr"></p>
@@ -539,7 +559,7 @@
       testing:true,            // set to false for the store release, after putting in your own ids
     },
   };
-  const APP_VERSION='1.36';
+  const APP_VERSION='1.38';
   const store={get(k,d){try{const v=localStorage.getItem('mp5e_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
                set(k,v){try{localStorage.setItem('mp5e_'+k,JSON.stringify(v))}catch(e){}}};
   const R=()=>Math.random();
@@ -739,6 +759,8 @@
     $('rankBar').style.width=next?((total-RANKS[ri][0])/(next[0]-RANKS[ri][0])*100)+'%':'100%';
     const br=store.get('bestRun',0),sb=store.get('sBest',0);
     $('streakBest').textContent=br?`Best ${br.toLocaleString()} · 🔥 ${store.get('bestStreak',0)}`:'Not played yet';
+    const bk=bankText(helperBank());$('streakBank').textContent=bk?`🎁 ${bk} next run`:'';
+    if(typeof rewardPending!=='undefined'&&rewardPending){rewardPending=false;setTimeout(()=>{modal('rewardModal',true);confetti(30);sfx.fanfare()},400)}
     $('scoreBest').textContent=sb?`Best ${sb.toLocaleString()} · stage ${store.get('sBestStage',0)}`:'New!';
   }
   const show=id=>document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
@@ -803,7 +825,10 @@
       saveRun();if(G.stageHand>=RULES.handsPerStage)later(600,restStop);else later(600,nextHand);return;
     }
     if(mode==='streak')clearRun();
-    show('game');banner(mode==='score'?'📈 Score mode':'Stage 1',mode==='score'?'Stage 1 · 4 cards · avoid the red zone':'4 cards · good luck!');nextHand();
+    let gift='';
+    if(mode==='streak'){const bank=helperBank();if(bank.peeks||bank.folds||bank.shields){gift=bankText(bank);
+      ['peeks','folds','shields'].forEach(k=>G[k]+=bank[k]||0);store.set('helperBank',{peeks:0,folds:0,shields:0})}}
+    show('game');banner(mode==='score'?'📈 Score mode':'Stage 1',mode==='score'?'Stage 1 · 4 cards · avoid the red zone':gift?`🎁 Starting with ${gift}`:'4 cards · good luck!');nextHand();
   }
   $('playBtn').onclick=()=>{if(!offerContinue())startRun('streak')};
   $('contGo').onclick=()=>{const o=savedRun();modal('contModal',false);if(o)startRun('streak',{},o)};
@@ -1363,11 +1388,24 @@
 
   // ---------- Leaderboard (Supabase) ----------
   // No login: each phone gets a secret random id and the player picks a display name.
-  const LB={on:!!(CONFIG.supabaseUrl&&CONFIG.supabaseKey),mode:'streak',period:'today'};
+  const LB={on:!!(CONFIG.supabaseUrl&&CONFIG.supabaseKey),mode:'streak'};
+  // Daily top-3 rewards: helpers for Streak mode (join the next Streak run), boosters for Score mode
+  const LB_REWARDS={
+    streak:{1:{shields:1,folds:2,peeks:2},2:{shields:1,peeks:1},3:{folds:1,peeks:1}},
+    score:{1:{head:1,time:1,speed:1},2:{time:1,speed:1},3:{speed:1}}};
+  const REWARD_ICON={shields:'🛡️',folds:'✋',peeks:'👁',head:'🚀',time:'⏱️',speed:'⚡'};
+  const rewardText=r=>Object.entries(r).map(([k,n])=>`${n>1?n+'×':''}${REWARD_ICON[k]}`).join(' ');
+  const helperBank=()=>store.get('helperBank',{peeks:0,folds:0,shields:0});
+  const bankText=b=>['shields','folds','peeks'].filter(k=>b[k]>0).map(k=>`${b[k]}${REWARD_ICON[k]}`).join(' ');
   function deviceId(){let id=store.get('deviceId',null);
     if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^(Math.random()*16>>c/4)).toString(16));store.set('deviceId',id)}
     return id}
-  const lbName=()=>store.get('lbName','');
+  // every player gets a random poker-style name straight away (no sign-up); they can change it any time
+  const NAME_A=['Lucky','Sharp','Quiet','Bold','Clever','Swift','Sly','Royal','Wild','Calm','Brave','Sunny','Witty','Cosmic'];
+  const NAME_B=['Ace','King','Queen','Jack','Joker','Dealer','Bluffer','Shark','Flush','Spade','Heart','Club','Diamond','Owl'];
+  function lbName(){let n=store.get('lbName','');
+    if(!n){const pick=a=>a[Math.floor(Math.random()*a.length)];n=pick(NAME_A)+pick(NAME_B)+(10+Math.floor(Math.random()*90));store.set('lbName',n)}
+    return n}
   async function lbCall(fn,body){
     const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);
     try{const r=await fetch(`${CONFIG.supabaseUrl.replace(/\/$/,'')}/rest/v1/rpc/${fn}`,{method:'POST',signal:ctl.signal,
@@ -1398,53 +1436,84 @@
     const line=$('lbLine');line.innerHTML='';
     if(!LB.on)return;
     lbQueue({mode,score,stage,streak});
-    if(!lbName()){line.innerHTML='🏆 <button id="lbJoin">Add your name to the leaderboard</button>';$('lbJoin').onclick=()=>askName(()=>lbAfterSend(mode));return}
     lbAfterSend(mode);
   }
   function lbAfterSend(mode){const line=$('lbLine');line.textContent='🏆 Sending to the leaderboard…';
     lbFlush((res)=>{if(!res)return;line.innerHTML='';const b=document.createElement('button');
-      b.textContent=`🏆 #${res.today} today · #${res.alltime} all time`;b.onclick=()=>openLb(mode,'today');line.appendChild(b)})
+      b.textContent=`🏆 #${res.today} today`+(res.today<=3?' · top 3 win a reward!':'');b.onclick=()=>openLb(mode);line.appendChild(b)})
     .then(()=>{if(/Sending/.test(line.textContent))line.textContent=navigator.onLine===false?'🏆 Offline: your score will be sent later':'🏆 Score saved'})}
   function askName(after){
     $('nameInput').value=lbName();$('nameErr').textContent='';modal('nameModal',true);setTimeout(()=>$('nameInput').focus(),250);
     $('nameSave').onclick=()=>{const v=$('nameInput').value.replace(/[<>&"'\u0000-\u001f]/g,'').trim();
       if(v.length<2||v.length>16){$('nameErr').textContent='Use 2 to 16 characters.';return}
-      store.set('lbName',v);modal('nameModal',false);renderLbName();if(after)after()};
+      store.set('lbName',v);modal('nameModal',false);renderLbName();
+      if(LB.on)lbCall('set_name',{p_device:deviceId(),p_name:v}).catch(()=>{}).then(()=>{if(after)after()});else if(after)after()};
     $('nameLater').onclick=()=>modal('nameModal',false);
   }
   $('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('nameSave').click()});
-  function renderLbName(){$('lbNameRow').style.display=LB.on?'':'none';$('lbNameBtn').textContent=lbName()||'Add'}
+  function renderLbName(){$('lbNameRow').style.display=LB.on?'':'none';$('lbNameBtn').textContent=lbName()}
   $('lbNameBtn').onclick=()=>askName(()=>lbFlush());
-  function openLb(mode,period){if(mode)LB.mode=mode;if(period)LB.period=period;modal('lbModal',true);renderLb()}
+  function openLb(mode){if(mode)LB.mode=mode;modal('lbModal',true);renderLb();tickReset()}
+  // countdown to the daily reset (midnight UTC)
+  function tickReset(){if(!$('lbModal').classList.contains('on'))return;
+    const now=new Date(),next=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+1),m=Math.max(0,Math.floor((next-now)/60000));
+    $('lbReset').textContent=`⏳ ${Math.floor(m/60)} h ${m%60} min left`;setTimeout(tickReset,30000)}
   let lbReq=0;
   async function renderLb(){
-    ['lbMode','lbPeriod'].forEach(id=>[...$(id).children].forEach(b=>b.classList.toggle('on',b.dataset.v===(id==='lbMode'?LB.mode:LB.period))));
-    const list=$('lbList'),me=$('lbMe');me.innerHTML='';
+    [...$('lbMode').children].forEach(b=>b.classList.toggle('on',b.dataset.v===LB.mode));
+    const list=$('lbList'),me=$('lbMe');me.innerHTML='';$('lbYday').textContent='';
+    $('lbPrizes').textContent=`🎁 Top 3 win ${LB.mode==='streak'?'helpers':'boosters'}`;
     if(!LB.on){list.innerHTML='<div class="lbmsg">The leaderboard is coming soon.</div>';return}
-    me.innerHTML=lbName()?`Playing as <b></b> · <button id="lbRename">Change</button>`:'<button id="lbRename">Add your name</button> to appear here';
-    if(lbName())me.querySelector('b').textContent=lbName();
+    me.innerHTML=`Playing as <b></b> · <button id="lbRename">Change name</button>`;me.querySelector('b').textContent=lbName();
     $('lbRename').onclick=()=>askName(()=>{lbFlush().then(renderLb)});
     list.innerHTML='<div class="lbmsg">Loading…</div>';const id=++lbReq;
-    try{const rows=await lbCall('get_leaderboard',{p_mode:LB.mode,p_period:LB.period,p_device:deviceId(),p_limit:50});
+    lbYesterday(LB.mode,id);
+    try{const rows=await lbCall('get_leaderboard',{p_mode:LB.mode,p_period:'today',p_device:deviceId(),p_limit:50});
       if(id!==lbReq)return;
-      if(!rows||!rows.length){list.innerHTML=`<div class="lbmsg">No scores yet${LB.period==='today'?' today':''}.<br>Be the first!</div>`;return}
+      if(!rows||!rows.length){list.innerHTML='<div class="lbmsg">No scores yet today.<br>Be the first!</div>';return}
       list.innerHTML='';let prev=0;
       rows.forEach(r=>{if(prev&&r.rank>prev+1){const g=document.createElement('div');g.className='lbgap';g.textContent='⋯';list.appendChild(g)}prev=r.rank;
         const row=document.createElement('div');row.className='lbrow'+(r.is_me?' me':'')+(r.rank<=3?' top'+r.rank:'');
         const rk=document.createElement('span');rk.className='rk';rk.textContent=r.rank<=3?['🥇','🥈','🥉'][r.rank-1]:r.rank;
         const nm=document.createElement('span');nm.className='nm';nm.textContent=r.name+(r.is_me?' (you)':'');
+        if(r.rank<=3){const sm=document.createElement('small');sm.textContent='🎁 '+rewardText(LB_REWARDS[LB.mode][r.rank]);nm.appendChild(sm)}
         const vl=document.createElement('span');vl.className='vl';
         vl.innerHTML=LB.mode==='streak'?`🔥 ${r.best_streak}<small>${r.score.toLocaleString()} pts</small>`:`${r.score.toLocaleString()}<small>stage ${r.stage}</small>`;
         row.append(rk,nm,vl);list.appendChild(row)});
       const mine=list.querySelector('.me');if(mine)mine.scrollIntoView({block:'nearest'});
     }catch(e){if(id!==lbReq)return;list.innerHTML='<div class="lbmsg">Can\'t reach the leaderboard right now.<br>Check your connection and try again.</div>'}
   }
-  ['lbMode','lbPeriod'].forEach(id=>[...$(id).children].forEach(b=>b.onclick=()=>{if(id==='lbMode')LB.mode=b.dataset.v;else LB.period=b.dataset.v;sfx.pick();renderLb()}));
+  [...$('lbMode').children].forEach(b=>b.onclick=()=>{LB.mode=b.dataset.v;sfx.pick();renderLb()});
+  async function lbYesterday(mode,id){
+    try{const w=await lbCall('get_winners',{p_mode:mode});if(id!==lbReq||!w||!w.length)return;
+      $('lbYday').textContent='Yesterday: '+w.map(x=>['🥇','🥈','🥉'][x.rank-1]+' '+x.name).join('  ')}catch(e){}
+  }
+  // ---------- Daily rewards: collected the next time the winner opens the game ----------
+  const MODE_NAME={streak:'🔥 Streak mode',score:'📈 Score mode'},PLACE=['','🥇 1st','🥈 2nd','🥉 3rd'];
+  let rewardPending=false;
+  async function claimRewards(){
+    if(!LB.on)return;
+    let got;try{got=await lbCall('claim_rewards',{p_device:deviceId()})}catch(e){return}
+    if(!got||!got.length)return;
+    // add to the stock straight away (the server only hands each reward out once), then show them
+    const bank=helperBank(),own=owned();
+    got.forEach(g=>{const r=LB_REWARDS[g.mode][g.rank]||{};for(const k in r){if(g.mode==='streak')bank[k]=(bank[k]||0)+r[k];else own[k]=(own[k]||0)+r[k]}});
+    store.set('helperBank',bank);store.set('boosters',own);
+    const list=$('rewardList');list.innerHTML='';
+    got.forEach(g=>{const d=new Date(g.day+'T12:00:00Z').toLocaleDateString(undefined,{day:'numeric',month:'short'});
+      const it=document.createElement('div');it.className='rwitem';
+      it.innerHTML=`<b>${PLACE[g.rank]} in ${MODE_NAME[g.mode]}</b><small>daily leaderboard, ${d}</small><span>${rewardText(LB_REWARDS[g.mode][g.rank])}</span>`;
+      const note=document.createElement('small');note.textContent=g.mode==='streak'?'Added to your next Streak run':'Added to your boosters';it.appendChild(note);
+      list.appendChild(it)});
+    if(G&&!G.over&&$('game').classList.contains('on')){rewardPending=true;return} // never interrupt a run: shown back on the home screen
+    modal('rewardModal',true);confetti(30);sfx.fanfare();renderHome();
+  }
+  $('rewardGo').onclick=()=>{modal('rewardModal',false);renderHome()};
   $('lbBtn').onclick=()=>openLb();
   $('lbClose').onclick=()=>modal('lbModal',false);
   renderLbName();
   if(AdMobP)setTimeout(adsStart,1200);
-  if(LB.on)setTimeout(()=>lbFlush(),3000); // send anything left from an offline run
+  if(LB.on)setTimeout(()=>lbFlush().then(claimRewards),3000); // send anything left from an offline run, then collect rewards
   window.addEventListener('online',()=>lbFlush());
 
   renderHome();
