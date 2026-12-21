@@ -1,4 +1,4 @@
-# Memory Poker: design summary (v1.40)
+# Memory Poker: design summary (v1.41)
 
 A snapshot of the game design as built. The full design document with the history behind every decision lives in Claude Docs ("Memory Poker: game design document"). When you change a rule, update this file in the same commit.
 
