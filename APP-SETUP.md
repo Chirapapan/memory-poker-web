@@ -93,5 +93,5 @@ AdMob looks for an `app-ads.txt` file at the root of your developer website. You
 |---|---|---|
 | Supabase URL + publishable key | `www/index.html` → `CONFIG` | done |
 | AdMob app ID | Info.plist (`GADApplicationIdentifier`) | done: ca-app-pub-1960293417516577~7116657704 |
-| AdMob rewarded ad unit ID, `testing:false` | `www/index.html` → `CONFIG.admob` | iOS unit id done (ca-app-pub-1960293417516577/2812424492); `testing:false` right before the store build |
+| AdMob rewarded ad unit ID, `testing:false` | `www/index.html` → `CONFIG.admob` | done in v1.40 (real ads; your iPhone is an AdMob test device) |
 | Privacy policy + support page | repository `chirapapan.github.io` | done |

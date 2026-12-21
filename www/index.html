@@ -411,7 +411,7 @@
       <button class="btn danger" id="resetBtn">Reset all progress</button>
       <button class="btn primary" id="setClose">Done</button>
       <div class="setlinks"><a href="https://chirapapan.github.io/support.html" target="_blank" rel="noopener">Support</a> · <a href="https://chirapapan.github.io/privacy.html" target="_blank" rel="noopener">Privacy policy</a></div>
-      <div class="ver">Memory Poker · v1.39 · Winever Games</div>
+      <div class="ver">Memory Poker · v1.40 · Winever Games</div>
     </div>
   </div>
 
@@ -559,10 +559,10 @@
     admob:{
       ios:{rewarded:'ca-app-pub-1960293417516577/2812424492'},
       android:{rewarded:'ca-app-pub-3940256099942544/5224354917'},
-      testing:true,            // set to false for the store release, after putting in your own ids
+      testing:false,           // real ads. Your own iPhone is a registered AdMob test device, so it still gets test ads
     },
   };
-  const APP_VERSION='1.39';
+  const APP_VERSION='1.40';
   const store={get(k,d){try{const v=localStorage.getItem('mp5e_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
                set(k,v){try{localStorage.setItem('mp5e_'+k,JSON.stringify(v))}catch(e){}}};
   const R=()=>Math.random();

@@ -1,4 +1,4 @@
-# Memory Poker: design summary (v1.39)
+# Memory Poker: design summary (v1.40)
 
 A snapshot of the game design as built. The full design document with the history behind every decision lives in Claude Docs ("Memory Poker: game design document"). When you change a rule, update this file in the same commit.
 
@@ -140,7 +140,7 @@ Made by Winever Games (Chirapapan Puangpai, Odense, Denmark).
   - If no ad is ready, the game says so.
   - Closing an ad early gives no reward.
 - **In a web browser:** a 3-second placeholder.
-- **IDs:** Google test IDs until the real ones are in `CONFIG.admob`. Set `testing:false` for the store release.
+- **IDs:** real iOS IDs in `CONFIG.admob` and Info.plist, `testing:false` since v1.40. Test on a phone registered as an AdMob test device (it gets test ads from the real unit). Android still has Google test IDs.
 
 ## Daily leaderboard (Supabase)
 
