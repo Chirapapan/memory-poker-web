@@ -1,8 +1,8 @@
 <!-- Paste these inside the outermost <dict> of ios/App/App/Info.plist (open it in Xcode: right-click > Open As > Source Code) -->
 
-<!-- Your AdMob APP id (with a ~). This is Google's test app id: replace it with yours from AdMob > Apps > App settings -->
+<!-- Your AdMob APP id (with a ~), from AdMob > Apps > App settings -->
 <key>GADApplicationIdentifier</key>
-<string>ca-app-pub-3940256099942544~1458002511</string>
+<string>ca-app-pub-1960293417516577~7116657704</string>
 
 <!-- Text for Apple's "Allow tracking?" prompt -->
 <key>NSUserTrackingUsageDescription</key>

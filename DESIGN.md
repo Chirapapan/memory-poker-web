@@ -1,8 +1,13 @@
-# Memory Poker: design summary (v1.38)
+# Memory Poker: design summary (v1.39)
 
 A snapshot of the game design as built. The full design document with the history behind every decision lives in Claude Docs ("Memory Poker: game design document"). When you change a rule, update this file in the same commit.
 
-Made by Winever Games (Chirapapan Puangpai, Odense, Denmark). App id `com.chirapapan.memorypoker`. Public web version: https://chirapapan.github.io/memory-poker-web/
+Made by Winever Games (Chirapapan Puangpai, Odense, Denmark).
+
+- **App Store name:** Memory Poker: Brain Game (the name under the app icon stays "Memory Poker")
+- **App id:** `com.chirapapan.memorypoker`
+- **Studio site:** https://chirapapan.github.io/ (support: https://chirapapan.github.io/support.html, privacy policy: https://chirapapan.github.io/privacy.html), from the repository `Chirapapan/chirapapan.github.io`
+- **Public web version:** https://chirapapan.github.io/memory-poker-web/
 
 ## The core hand (both modes)
 

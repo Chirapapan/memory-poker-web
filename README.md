@@ -22,7 +22,7 @@ Online extras, both switched on in the `CONFIG` block at the top of the game's s
 ```
 www/                  the game (this folder is what ships)
   index.html          game (CONFIG at the top of the script)
-  privacy.html        privacy policy (App Store needs its URL)
+  privacy.html, support.html   forward to https://chirapapan.github.io/ (the real pages live in that repository)
   manifest.webmanifest, sw.js, icons/   installable web app + offline
 supabase/leaderboard.sql   leaderboard database: paste into the Supabase SQL editor
 native/               Info.plist lines for AdMob, Android notes

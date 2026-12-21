@@ -4,7 +4,7 @@ Read `DESIGN.md` before changing any rule, number or screen. It's the design as 
 
 ## About the project
 
-- **The game:** a mobile memory + poker game by Winever Games (Chira, Chirapapan Puangpai). Two modes: 🔥 Streak and 📈 Score.
+- **The game:** Memory Poker, a mobile memory + poker game by Winever Games (Chira, Chirapapan Puangpai). On the App Store it's called "Memory Poker: Brain Game"; inside the game and under the icon it's "Memory Poker". Two modes: 🔥 Streak and 📈 Score.
 - **Code:** the whole game is one file, `www/index.html` (HTML, CSS and plain JavaScript, no framework, no build step). It runs in a browser and is wrapped for iOS/Android with Capacitor 7.
 - **Purpose:** this is also Chira's product-management portfolio piece. Keep changes clean, deliberate and documented.
 
@@ -17,11 +17,11 @@ Read `DESIGN.md` before changing any rule, number or screen. It's the design as 
 | Score mode tuning | `SCORE` (and the `ENG` engine) |
 | Ranks | `RANKS` |
 | Daily leaderboard rewards | `LB_REWARDS` (helpers for Streak, boosters for Score); reward bank in `localStorage` key `mp5e_helperBank` |
-| Version | `APP_VERSION` in `www/index.html`, the version line in Settings (`Memory Poker · v1.38 · Winever Games`) and the cache name in `www/sw.js` (`memory-poker-vNN`): bump all three for every release |
+| Version | `APP_VERSION` in `www/index.html`, the version line in Settings (`Memory Poker · v1.39 · Winever Games`) and the cache name in `www/sw.js` (`memory-poker-vNN`): bump all three for every release |
 | Leaderboard database | `supabase/leaderboard.sql` (full setup). Schema changes also get their own small file, e.g. `supabase/update-v1.38-daily.sql`, for Chira to run in the Supabase SQL editor |
 | AdMob native setup | `native/ios-Info.plist-additions.xml`, `native/android-admob.md` |
 | Release steps (Supabase, AdMob, Xcode, App Store Connect) | `APP-SETUP.md` |
-| Privacy policy (its URL is in App Store Connect) | `www/privacy.html`: update it if the game starts collecting anything new |
+| Privacy policy, support page, studio homepage | In the **separate repository** `Chirapapan/chirapapan.github.io` (https://chirapapan.github.io/privacy.html, /support.html). These URLs are in App Store Connect. Update the privacy policy there if the game starts collecting anything new. `www/privacy.html` and `www/support.html` in this repo only forward to them. app-ads.txt for AdMob also goes in that repository. |
 
 ## Rules for changes
 

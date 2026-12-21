@@ -59,12 +59,12 @@ After every change I make, you only need: `npx cap sync ios`, then Run again in 
 
 ## 4. App Store Connect
 
-1. **Apps → + → New App**: iOS, name "Memory Poker", language English, bundle ID `com.chirapapan.memorypoker`, SKU `memorypoker`.
+1. **Apps → + → New App**: iOS, name "Memory Poker: Brain Game", language English, bundle ID `com.chirapapan.memorypoker`, SKU `memorypoker`.
 2. **App Information**:
    - **Category:** Games → Puzzle (secondary: Card)
    - **Age rating questionnaire:** answer **None** for Simulated Gambling. There is no betting or wagering in the game, only poker hand rankings. Answer "Yes" for advertising, if it asks.
 3. **App Privacy**:
-   - **Privacy Policy URL:** `https://chirapapan.github.io/memory-poker-web/www/privacy.html`
+   - **Privacy Policy URL:** `https://chirapapan.github.io/privacy.html`
    - **Data types**, following Google's AdMob guide (https://developers.google.com/admob/ios/privacy/data-disclosure):
      - Identifiers → Device ID (third-party advertising, used for tracking)
      - Usage Data → Product Interaction and Advertising Data (third-party advertising)
@@ -73,7 +73,7 @@ After every change I make, you only need: `npx cap sync ios`, then Run again in 
      - Plus for the leaderboard: **User Content → Other** (leaderboard name and scores, App Functionality, not linked to identity, no tracking)
 4. **Version page**:
    - 6.7" or 6.9" iPhone screenshots (I can make these)
-   - description, keywords, support URL (`https://chirapapan.github.io/memory-poker-web/`)
+   - description, keywords, support URL (`https://chirapapan.github.io/support.html`)
    - **Marketing URL:** `https://chirapapan.github.io` (needed for app-ads.txt, step 5)
 5. In Xcode: **Product → Archive → Distribute App → App Store Connect → Upload**. Test it in TestFlight on your phone, then **Add for Review**.
 
@@ -83,15 +83,15 @@ After every change I make, you only need: `npx cap sync ios`, then Run again in 
 
 AdMob looks for an `app-ads.txt` file at the root of your developer website. Your website is the Marketing URL from step 4.
 
-1. On GitHub, create a new **public** repository named exactly `chirapapan.github.io`.
-2. Tell me and I'll add `app-ads.txt` (with your publisher ID) and a small homepage.
+1. The repository `chirapapan.github.io` already exists (homepage, support, privacy).
+2. Add `app-ads.txt` there with your AdMob publisher ID.
 3. After the app is live, link it in AdMob (**Apps → App settings → Link**). Within about 24 hours AdMob shows app-ads.txt as verified.
 
 ## Still to fill in
 
 | What | Where | Status |
 |---|---|---|
-| Supabase URL + publishable key | `www/index.html` → `CONFIG` | waiting for you |
-| AdMob app ID | Info.plist (`GADApplicationIdentifier`) | test ID for now |
-| AdMob rewarded ad unit ID, `testing:false` | `www/index.html` → `CONFIG.admob` | test ID for now |
-| Contact email in privacy policy | `www/privacy.html` (`CONTACT_EMAIL`) | waiting for you |
+| Supabase URL + publishable key | `www/index.html` → `CONFIG` | done |
+| AdMob app ID | Info.plist (`GADApplicationIdentifier`) | done: ca-app-pub-1960293417516577~7116657704 |
+| AdMob rewarded ad unit ID, `testing:false` | `www/index.html` → `CONFIG.admob` | iOS unit id done (ca-app-pub-1960293417516577/2812424492); `testing:false` right before the store build |
+| Privacy policy + support page | repository `chirapapan.github.io` | done |

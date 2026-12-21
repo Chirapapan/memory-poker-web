@@ -279,6 +279,8 @@
   .toggle{width:52px;height:30px;border-radius:99px;background:#E6DDEC;position:relative;transition:background .2s;flex:0 0 52px}
   .toggle::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 3px #0002;transition:left .2s}
   .toggle.on{background:var(--good)} .toggle.on::after{left:25px}
+  .setlinks{text-align:center;margin-top:14px;font-size:14px;font-weight:700;color:var(--soft)}
+  .setlinks a{color:var(--ink)}
   .ver{text-align:center;color:var(--soft);font-size:12px;margin-top:12px}
 
   @media (max-width:360px){.stats{gap:8px;font-size:12.5px;white-space:nowrap}.logo p br{display:none}}
@@ -408,7 +410,8 @@
       </div>
       <button class="btn danger" id="resetBtn">Reset all progress</button>
       <button class="btn primary" id="setClose">Done</button>
-      <div class="ver">Memory Poker · v1.38 · Winever Games</div>
+      <div class="setlinks"><a href="https://chirapapan.github.io/support.html" target="_blank" rel="noopener">Support</a> · <a href="https://chirapapan.github.io/privacy.html" target="_blank" rel="noopener">Privacy policy</a></div>
+      <div class="ver">Memory Poker · v1.39 · Winever Games</div>
     </div>
   </div>
 
@@ -554,12 +557,12 @@
     supabaseKey:'sb_publishable_opBRGS3MXp27JIS-LcITPQ_PqvqDj-5',
     // AdMob rewarded ad unit ids. Google's official test ids until your own are ready (test ads never pay).
     admob:{
-      ios:{rewarded:'ca-app-pub-3940256099942544/1712485313'},
+      ios:{rewarded:'ca-app-pub-1960293417516577/2812424492'},
       android:{rewarded:'ca-app-pub-3940256099942544/5224354917'},
       testing:true,            // set to false for the store release, after putting in your own ids
     },
   };
-  const APP_VERSION='1.38';
+  const APP_VERSION='1.39';
   const store={get(k,d){try{const v=localStorage.getItem('mp5e_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
                set(k,v){try{localStorage.setItem('mp5e_'+k,JSON.stringify(v))}catch(e){}}};
   const R=()=>Math.random();
