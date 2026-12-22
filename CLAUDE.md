@@ -17,7 +17,7 @@ Read `DESIGN.md` before changing any rule, number or screen. It's the design as 
 | Score mode tuning | `SCORE` (and the `ENG` engine) |
 | Ranks | `RANKS` |
 | Daily leaderboard rewards | `LB_REWARDS` (helpers for Streak, boosters for Score); reward bank in `localStorage` key `mp5e_helperBank` |
-| Version | `APP_VERSION` in `www/index.html`, the version line in Settings (`Memory Poker · v1.41 · Winever Games`) and the cache name in `www/sw.js` (`memory-poker-vNN`): bump all three for every release |
+| Version | `APP_VERSION` in `www/index.html`, the version line in Settings (`Memory Poker · v1.42 · Winever Games`) and the cache name in `www/sw.js` (`memory-poker-vNN`): bump all three for every release |
 | Leaderboard database | `supabase/leaderboard.sql` (full setup). Schema changes also get their own small file, e.g. `supabase/update-v1.38-daily.sql`, for Chira to run in the Supabase SQL editor |
 | AdMob native setup | `native/ios-Info.plist-additions.xml`, `native/android-admob.md` |
 | Release steps (Supabase, AdMob, Xcode, App Store Connect) | `APP-SETUP.md` |
@@ -31,7 +31,7 @@ Read `DESIGN.md` before changing any rule, number or screen. It's the design as 
   - Rewarded only, and only at the rest stop and booster screen, never during a hand (a design decision: ads must not carry a run).
   - Streak mode can earn at most 2 Shields from ads per run.
   - `playAd()` shows the real AdMob ad in the app and a 3 s placeholder in the browser.
-- **Leaderboard:** the app talks to Supabase only through the RPC functions (`submit_score`, `get_leaderboard`, `set_name`, `get_winners`, `claim_rewards`). The tables are closed to the public. Keep it that way.
+- **Leaderboard:** the app talks to Supabase only through the RPC functions (`submit_score`, `get_leaderboard`, `set_name`, `get_winners`, `claim_rewards`, `delete_player`). The tables are closed to the public. Keep it that way.
 - **Look and feel:**
   - Soft pastel style, rounded font.
   - Round buttons with a small count badge on the upper-right edge (booster screen, helper bar, rest stop).

@@ -181,3 +181,16 @@ revoke all on function public.day_rows(text, date, uuid) from public, anon, auth
 revoke all on function public.leaderboard_rows(text, text, uuid) from public, anon, authenticated;
 grant execute on function public.get_winners(text) to anon, authenticated;
 grant execute on function public.claim_rewards(uuid) to anon, authenticated;
+
+-- ===== "Delete my data" in Settings (v1.42) =====
+
+create or replace function public.delete_player(p_device uuid)
+returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from reward_claims where device_id = p_device;
+  delete from scores        where device_id = p_device;
+  delete from players       where device_id = p_device;
+end $$;
+revoke all on function public.delete_player(uuid) from public;
+grant execute on function public.delete_player(uuid) to anon, authenticated;

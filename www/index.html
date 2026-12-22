@@ -233,6 +233,7 @@
   .modal.on .sheet{animation:up .28s cubic-bezier(.2,.8,.3,1)}
   @keyframes up{from{transform:translateY(40px);opacity:.4}}
   #handsModal{z-index:25}
+  #delModal{z-index:29}
   #lbModal{z-index:26} #nameModal{z-index:28}
   .sheet{background:var(--paper);width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:22px 22px calc(24px + var(--sb));max-height:92%;overflow:auto;-webkit-overflow-scrolling:touch}
   .sheet h2{margin:0 0 8px;font-weight:800}
@@ -412,9 +413,27 @@
         <div><b id="sRate">–</b><span>perfect rate</span></div>
       </div>
       <button class="btn danger" id="resetBtn">Reset all progress</button>
+      <button class="btn danger" id="delBtn">Delete my data</button>
       <button class="btn primary" id="setClose">Done</button>
       <div class="setlinks"><a href="https://chirapapan.github.io/support.html" target="_blank" rel="noopener">Support</a> · <a href="https://chirapapan.github.io/privacy.html" target="_blank" rel="noopener">Privacy policy</a></div>
-      <div class="ver">Memory Poker · v1.41 · Winever Games</div>
+      <div class="ver">Memory Poker · v1.42 · Winever Games</div>
+    </div>
+  </div>
+
+  <!-- DELETE MY DATA -->
+  <div class="modal" id="delModal">
+    <div class="sheet">
+      <h2 id="delTitle">Delete my data?</h2>
+      <div id="delInfo">
+        <p style="margin:0">This permanently deletes:</p>
+        <ul>
+          <li>your leaderboard name, scores and rewards, from our server</li>
+          <li>your progress, coins, helpers, boosters and settings, from this phone</li>
+        </ul>
+      </div>
+      <p id="delMsg" role="status" style="margin:0;font-weight:700"></p>
+      <button class="btn danger" id="delGo">Delete everything</button>
+      <button class="btn primary" id="delCancel">Keep my data</button>
     </div>
   </div>
 
@@ -565,7 +584,7 @@
       testing:false,           // real ads. Your own iPhone is a registered AdMob test device, so it still gets test ads
     },
   };
-  const APP_VERSION='1.41';
+  const APP_VERSION='1.42';
   const store={get(k,d){try{const v=localStorage.getItem('mp5e_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
                set(k,v){try{localStorage.setItem('mp5e_'+k,JSON.stringify(v))}catch(e){}}};
   const R=()=>Math.random();
@@ -1438,9 +1457,9 @@
   function lbQueue(run){const q=store.get('lbQueue',[]);q.push(run);store.set('lbQueue',q.slice(-10))}
   let lbFlushing=false;
   async function lbFlush(onResult){
-    if(!LB.on||!lbName()||lbFlushing)return;lbFlushing=true;
+    if(!LB.on||LB.deleting||!lbName()||lbFlushing)return;lbFlushing=true;
     try{let q=store.get('lbQueue',[]);
-      while(q.length){const run=q[0];
+      while(q.length&&!LB.deleting){const run=q[0];
         try{const res=await lbCall('submit_score',{p_device:deviceId(),p_name:lbName(),p_mode:run.mode,p_score:run.score,p_stage:run.stage,p_streak:run.streak,p_version:APP_VERSION});
           q.shift();store.set('lbQueue',q);if(onResult&&!q.length)onResult(res)}
         catch(e){if(e.server&&/too fast/.test(e.message)){await new Promise(r=>setTimeout(r,5500));continue}
@@ -1511,9 +1530,9 @@
   const MODE_NAME={streak:'🔥 Streak mode',score:'📈 Score mode'},PLACE=['','🥇 1st','🥈 2nd','🥉 3rd'];
   let rewardPending=false;
   async function claimRewards(){
-    if(!LB.on)return;
+    if(!LB.on||LB.deleting)return;
     let got;try{got=await lbCall('claim_rewards',{p_device:deviceId()})}catch(e){return}
-    if(!got||!got.length)return;
+    if(LB.deleting||!got||!got.length)return;
     // add to the stock straight away (the server only hands each reward out once), then show them
     const bank=helperBank(),own=owned();
     got.forEach(g=>{const r=LB_REWARDS[g.mode][g.rank]||{};for(const k in r){if(g.mode==='streak')bank[k]=(bank[k]||0)+r[k];else own[k]=(own[k]||0)+r[k]}});
@@ -1527,6 +1546,23 @@
     if(G&&!G.over&&$('game').classList.contains('on')){rewardPending=true;return} // never interrupt a run: shown back on the home screen
     modal('rewardModal',true);confetti(30);sfx.fanfare();renderHome();
   }
+  // ---------- Delete my data (Settings): server first, then this phone; if the server can't be reached, nothing is deleted ----------
+  function clearDevice(){try{Object.keys(localStorage).filter(k=>k.startsWith('mp5e_')).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+  $('delBtn').onclick=()=>{$('delMsg').textContent='';modal('delModal',true)};
+  $('delCancel').onclick=()=>modal('delModal',false);
+  $('delGo').onclick=async()=>{
+    if(LB.deleting)return;LB.deleting=true; // also stops waiting runs from being sent
+    const go=$('delGo'),keep=$('delCancel'),msg=$('delMsg');go.disabled=keep.disabled=true;msg.style.color='';msg.textContent='Deleting…';
+    try{
+      while(lbFlushing)await new Promise(r=>setTimeout(r,200)); // a run being sent right now would bring the player back
+      const id=store.get('deviceId',null);
+      if(LB.on&&id)await lbCall('delete_player',{p_device:id});
+    }catch(e){LB.deleting=false;go.disabled=keep.disabled=false;msg.style.color='var(--red)';
+      msg.textContent=e.server?'Something went wrong on our side. Nothing was deleted. Please try again later.':"Can't reach the server. Nothing was deleted. Check your connection and try again.";return}
+    clearDevice();
+    $('delTitle').textContent='Your data is deleted';$('delInfo').style.display='none';msg.textContent='The game will start again like new.';go.style.display='none';
+    keep.disabled=false;keep.textContent='Start fresh';keep.onclick=()=>{clearDevice();location.reload()};
+  };
   $('rewardGo').onclick=()=>{modal('rewardModal',false);renderHome()};
   $('lbBtn').onclick=()=>openLb();
   $('lbClose').onclick=()=>modal('lbModal',false);

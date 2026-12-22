@@ -1,4 +1,4 @@
-# Memory Poker: design summary (v1.41)
+# Memory Poker: design summary (v1.42)
 
 A snapshot of the game design as built. The full design document with the history behind every decision lives in Claude Docs ("Memory Poker: game design document"). When you change a rule, update this file in the same commit.
 
@@ -164,9 +164,10 @@ Made by Winever Games (Chirapapan Puangpai, Odense, Denmark).
 - **Reward bank:** Streak helpers go into a bank, shown under the Streak button ("🎁 1🛡️ 1👁 next run"). They join the next new Streak run automatically ("🎁 Starting with …"). Score boosters are added to the booster stock.
 - **Offline:** finished runs queue on the device and are sent later.
 - **Server:**
-  - Public functions: `submit_score`, `get_leaderboard`, `set_name`, `get_winners` and `claim_rewards`. Each reward is collected once per device, mode and day.
+  - Public functions: `submit_score`, `get_leaderboard`, `set_name`, `get_winners`, `claim_rewards` and `delete_player`. Each reward is collected once per device, mode and day.
   - Impossible scores are rejected, and each device can submit at most once per 5 s.
   - The tables are closed to direct access.
+- **Delete my data (Settings, v1.42):** deletes the player's name, scores and reward history from the server, then everything the game saved on the phone, and starts the game like new. A confirmation sheet comes first. If the server can't be reached, nothing is deleted and the player is told. "Reset all progress" is separate: it only clears stats, coins and bests on the phone.
 - **Later:** LiveOps tools (analytics, remote tuning, A/B tests) are planned for the Unity rebuild.
 
 ## Open ideas (not decided)
