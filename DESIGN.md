@@ -1,4 +1,4 @@
-# Memory Poker: design summary (v1.42)
+# Memory Poker: design summary (v1.43)
 
 A snapshot of the game design as built. The full design document with the history behind every decision lives in Claude Docs ("Memory Poker: game design document"). When you change a rule, update this file in the same commit.
 
@@ -8,6 +8,10 @@ Made by Winever Games (Chirapapan Puangpai, Odense, Denmark).
 - **App id:** `com.chirapapan.memorypoker`
 - **Studio site:** https://chirapapan.github.io/ (support: https://chirapapan.github.io/support.html, privacy policy: https://chirapapan.github.io/privacy.html), from the repository `Chirapapan/chirapapan.github.io`
 - **Public web version:** https://chirapapan.github.io/memory-poker-web/
+
+## First launch
+
+The game opens straight on the home screen, with no rules pop-up (v1.43). The first tap on Streak shows three short rules, and the first tap on Score shows the Score intro. The full rules stay under ? on the home screen, with the button always visible while scrolling.
 
 ## The core hand (both modes)
 
@@ -145,7 +149,7 @@ Made by Winever Games (Chirapapan Puangpai, Odense, Denmark).
 ## Daily leaderboard (Supabase)
 
 - **Daily only:** one leaderboard per mode, for the current UTC day. It resets at midnight UTC (01:00 Danish time in winter) for everyone at once, and a countdown shows the time left.
-- **Players:** no login. Each device has a secret random id and gets a random poker-style name (e.g. WittyQueen47), which can be changed any time. Renaming updates old scores straight away.
+- **Players:** no login. Each device has a secret random id and gets a random poker-style name (e.g. WittyQueen47), which they can shuffle any time (v1.43). Names can't be typed, so players never publish their own text and no reporting or blocking is needed. The server turns any other name into a random one. A new name shows on old scores straight away.
 - **Ranking:** each player's best run of the day counts. Streak mode ranks by best streak, then score; Score mode ranks by score.
 - **Ties:** players with the same result share the place.
 - **Results screen:** shows "🏆 #N today", and tapping it opens the leaderboard.

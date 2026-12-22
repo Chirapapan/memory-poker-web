@@ -29,13 +29,28 @@ create index if not exists scores_device_idx      on public.scores (device_id, c
 alter table public.players enable row level security;
 alter table public.scores  enable row level security;
 
+-- Returns the name if it is one of the game's own random names; anything else becomes a random name for that phone.
+-- Keep the two word lists the same as NAME_A and NAME_B in www/index.html.
+create or replace function public.player_name(p_device uuid, p_name text)
+returns text
+language plpgsql immutable set search_path = public as $$
+declare
+  a text[] := array['Lucky','Sharp','Quiet','Bold','Clever','Swift','Sly','Royal','Wild','Calm','Brave','Sunny','Witty','Cosmic'];
+  b text[] := array['Ace','King','Queen','Jack','Joker','Dealer','Bluffer','Shark','Flush','Spade','Heart','Club','Diamond','Owl'];
+  h bigint := ('x' || substr(md5(p_device::text), 1, 8))::bit(32)::bigint;
+begin
+  if p_name ~ ('^(' || array_to_string(a, '|') || ')(' || array_to_string(b, '|') || ')[1-9][0-9]$') then return p_name; end if;
+  return a[1 + h % 14] || b[1 + (h / 14) % 14] || (10 + (h / 196) % 90);
+end $$;
+revoke all on function public.player_name(uuid, text) from public, anon, authenticated;
+
 -- Submit one finished run. Returns the player's rank today and all time.
 create or replace function public.submit_score(
   p_device uuid, p_name text, p_mode text, p_score integer, p_stage integer, p_streak integer, p_version text default null
 ) returns json
 language plpgsql security definer set search_path = public as $$
 declare
-  v_name text := btrim(regexp_replace(coalesce(p_name,''), '[<>&"''\\[:cntrl:]]', '', 'g')); -- any letters (Thai too), no markup
+  v_name text := public.player_name(p_device, p_name); -- random names only, never typed text
   v_max  integer;
 begin
   if p_mode not in ('score','streak') then raise exception 'bad mode'; end if;
@@ -96,7 +111,7 @@ create or replace function public.set_name(p_device uuid, p_name text)
 returns void
 language plpgsql security definer set search_path = public as $$
 declare
-  v_name text := btrim(regexp_replace(coalesce(p_name,''), '[<>&"''\\[:cntrl:]]', '', 'g'));
+  v_name text := public.player_name(p_device, p_name); -- random names only, never typed text
 begin
   if char_length(v_name) < 2 or char_length(v_name) > 16 then raise exception 'bad name'; end if;
   update players set name = v_name, updated_at = now() where device_id = p_device;

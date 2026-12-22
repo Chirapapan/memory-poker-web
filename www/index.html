@@ -224,9 +224,7 @@
   .lbme button,.lbline button{background:none;color:var(--ink);font-weight:800;text-decoration:underline;padding:0;font-size:inherit}
   .lbline{text-align:center;font-weight:700;margin-top:8px;min-height:20px;font-size:15px}
   .namebtn{background:var(--lav);border-radius:10px;padding:6px 12px;font-weight:800;font-size:14px;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .nameinput{width:100%;margin-top:14px;font:inherit;font-size:20px;font-weight:700;padding:12px 14px;border-radius:14px;border:2px solid #4A3F5522;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
-  .nameinput:focus{outline:none;border-color:var(--lav)}
-  .nameerr{color:var(--red);font-size:13px;min-height:18px;margin:6px 0 0}
+  .nameshow{margin-top:14px;padding:16px 14px;border-radius:14px;background:#fff;text-align:center;font-size:24px;font-weight:800;box-shadow:0 0 0 2px #4A3F5514 inset}
   /* Modals */
   .modal{position:absolute;inset:0;background:#4A3F5566;display:none;align-items:flex-end;justify-content:center;z-index:20}
   .modal.on{display:flex;animation:fadeIn .2s ease-out}
@@ -236,6 +234,9 @@
   #delModal{z-index:29}
   #lbModal{z-index:26} #nameModal{z-index:28}
   .sheet{background:var(--paper);width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:22px 22px calc(24px + var(--sb));max-height:92%;overflow:auto;-webkit-overflow-scrolling:touch}
+  /* button that stays visible while a long sheet scrolls */
+  .sheet.long{padding-bottom:0}
+  .stick{position:sticky;bottom:0;margin:8px -22px 0;padding:4px 22px calc(24px + var(--sb));background:var(--paper);box-shadow:0 -8px 12px -8px #4A3F5533}
   .sheet h2{margin:0 0 8px;font-weight:800}
   .sheet h3{margin:12px 0 4px;font-size:16px}
   .sheet p,.sheet li{font-size:15px;line-height:1.45}
@@ -351,7 +352,7 @@
 
   <!-- HOW -->
   <div class="modal closable" id="howModal">
-    <div class="sheet">
+    <div class="sheet long">
       <h2>How to play</h2>
       <ul>
         <li><b>Memorize</b> the cards. They flip face down, then 3 table cards appear.</li>
@@ -365,7 +366,7 @@
         <li><b>🗺 Stages.</b> Every 6 hands is a new stage. The table changes size: 4 → 6 → 9 cards, then 6 → 9 → 12 cards on every loop after, a bit faster each time.</li>
         <li><b>🏕 Rest stop.</b> After each stage, spend coins on 3 helpers: 👁 Peek (flip one card for a second), ✋ Fold (dims cards not in the best hand) and 🛡️ Streak shield (switch it on during a hand: if you miss, your streak is kept; it's used up either way). Hearts can't be bought: earn them by playing well. No coins? Each helper can also be earned by watching an ad, at the rest stop only (ads give at most 2 Shields per run).</li>
         <li><b>🏆 Rank.</b> Your score from every run adds up and raises your rank.</li>
-        <li><b>🏆 Leaderboard.</b> Tap 🏆 on the home screen for today's best players in both modes. It resets every day, and the top 3 win rewards: helpers for your next Streak run, boosters for Score mode. You get a random name; change it any time.</li>
+        <li><b>🏆 Leaderboard.</b> Tap 🏆 on the home screen for today's best players in both modes. It resets every day, and the top 3 win rewards: helpers for your next Streak run, boosters for Score mode. You get a random name; shuffle it any time.</li>
       </ul>
       <h3>📈 Score mode</h3>
       <ul>
@@ -375,13 +376,13 @@
         <li><b>⚡ Speed bonus:</b> the share of pick time left adds up to +25% to your points (play with 80% of the time left = +20%). It multiplies your score, so it can't save a bad pick.</li>
         <li><b>One life:</b> a pick in the red bust zone ends the run. The zone grows as the tables grow, and keeps growing after 20 cards. The longer you last, the more often big hands show up.</li>
       </ul>
-      <button class="btn primary" id="howClose">Let's play</button>
+      <div class="stick"><button class="btn primary" id="howClose">Let's play</button></div>
     </div>
   </div>
 
   <!-- HAND GUIDE -->
   <div class="modal closable" id="handsModal">
-    <div class="sheet">
+    <div class="sheet long">
       <h2>Poker hands, best to worst</h2>
       <div class="ranks">
         <span>Royal flush</span><span>A K Q J 10, same suit</span>
@@ -395,7 +396,7 @@
         <span>Pair</span><span>Q Q</span>
         <span>High card</span><span>nothing matches</span>
       </div>
-      <button class="btn primary" id="handsClose">Got it</button>
+      <div class="stick"><button class="btn primary" id="handsClose">Got it</button></div>
     </div>
   </div>
 
@@ -416,7 +417,7 @@
       <button class="btn danger" id="delBtn">Delete my data</button>
       <button class="btn primary" id="setClose">Done</button>
       <div class="setlinks"><a href="https://chirapapan.github.io/support.html" target="_blank" rel="noopener">Support</a> · <a href="https://chirapapan.github.io/privacy.html" target="_blank" rel="noopener">Privacy policy</a></div>
-      <div class="ver">Memory Poker · v1.42 · Winever Games</div>
+      <div class="ver">Memory Poker · v1.43 · Winever Games</div>
     </div>
   </div>
 
@@ -437,9 +438,23 @@
     </div>
   </div>
 
+  <!-- STREAK MODE INTRO (first Streak run only) -->
+  <div class="modal" id="streakIntro">
+    <div class="sheet long">
+      <h2>🔥 Streak mode</h2>
+      <ul>
+        <li><b>Memorize</b> the cards before they flip face down.</li>
+        <li><b>Pick 2</b> that make the best poker hand with the 3 table cards.</li>
+        <li><b>Stay perfect:</b> anything less than the best hand costs a ❤️. You have 3.</li>
+      </ul>
+      <p style="margin:0;color:var(--soft)">New to poker hands? Tap ♠ any time. Full rules are under ? on the home screen.</p>
+      <div class="stick"><button class="btn primary" id="streakIntroGo">Let's play</button></div>
+    </div>
+  </div>
+
   <!-- SCORE MODE INTRO -->
   <div class="modal" id="scoreIntro">
-    <div class="sheet">
+    <div class="sheet long">
       <h2>📈 Score mode</h2>
       <p style="margin:0">Every pick scores <b>0–100</b>: how close your hand is to the best hand on the table. A Pair when a Flush was possible scores low.</p>
       <div class="scorebar"><div class="track"><i class="fill" style="width:72%"></i><i class="zone" id="introZone"></i><b class="mark on" style="left:72%">72</b></div>
@@ -450,7 +465,7 @@
         <li><b>Pick fast when you're sure:</b> the time left adds up to +25% ⚡ to your points. It never saves a bad pick.</li>
         <li><b>One life:</b> land in the red bust zone and the run is over. The zone grows as the tables grow.</li>
       </ul>
-      <button class="btn mint" id="scoreIntroGo">Let's go</button>
+      <div class="stick"><button class="btn mint" id="scoreIntroGo">Let's go</button></div>
     </div>
   </div>
 
@@ -536,10 +551,10 @@
   <div class="modal" id="nameModal">
     <div class="sheet">
       <h2>Change your name</h2>
-      <p style="margin:0;color:var(--soft)">Shown next to your scores. 2–16 characters.</p>
-      <input class="nameinput" id="nameInput" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Your name">
-      <p class="nameerr" id="nameErr"></p>
-      <button class="btn primary" id="nameSave">Save</button>
+      <p style="margin:0;color:var(--soft)">Shown next to your scores. Shuffle until you find one you like.</p>
+      <div class="nameshow" id="nameShow" aria-live="polite"></div>
+      <button class="btn lav" id="nameShuffle">🎲 Shuffle name</button>
+      <button class="btn primary" id="nameSave">Use this name</button>
       <button class="btn ghost" id="nameLater">Not now</button>
     </div>
   </div>
@@ -584,7 +599,7 @@
       testing:false,           // real ads. Your own iPhone is a registered AdMob test device, so it still gets test ads
     },
   };
-  const APP_VERSION='1.42';
+  const APP_VERSION='1.43';
   const store={get(k,d){try{const v=localStorage.getItem('mp5e_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
                set(k,v){try{localStorage.setItem('mp5e_'+k,JSON.stringify(v))}catch(e){}}};
   const R=()=>Math.random();
@@ -795,7 +810,6 @@
   $('howBtn').onclick=()=>modal('howModal',true);$('howClose').onclick=()=>modal('howModal',false);
   $('handsBtn').onclick=()=>modal('handsModal',true);
   $('guideBtn2').onclick=()=>modal('handsModal',true);
-  if(!store.get('seenHow',false)){store.set('seenHow',true);modal('howModal',true)}
 
   // ---------- Settings ----------
   function renderSettings(){
@@ -855,7 +869,8 @@
       ['peeks','folds','shields'].forEach(k=>G[k]+=bank[k]||0);store.set('helperBank',{peeks:0,folds:0,shields:0})}}
     show('game');banner(mode==='score'?'📈 Score mode':'Stage 1',mode==='score'?'Stage 1 · 4 cards · avoid the red zone':gift?`🎁 Starting with ${gift}`:'4 cards · good luck!');nextHand();
   }
-  $('playBtn').onclick=()=>{if(!offerContinue())startRun('streak')};
+  $('playBtn').onclick=()=>{if(offerContinue())return;if(!store.get('seenHow',false)){modal('streakIntro',true);return}startRun('streak')};
+  $('streakIntroGo').onclick=()=>{store.set('seenHow',true);modal('streakIntro',false);startRun('streak')};
   $('contGo').onclick=()=>{const o=savedRun();modal('contModal',false);if(o)startRun('streak',{},o)};
   $('contNew').onclick=()=>{const o=savedRun();if(o)finalizeSaved(o);modal('contModal',false);renderHome();startRun('streak')};
   $('contLater').onclick=()=>modal('contModal',false);
@@ -1438,11 +1453,15 @@
   function deviceId(){let id=store.get('deviceId',null);
     if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^(Math.random()*16>>c/4)).toString(16));store.set('deviceId',id)}
     return id}
-  // every player gets a random poker-style name straight away (no sign-up); they can change it any time
+  // every player gets a random poker-style name straight away (no sign-up); they can shuffle it any time
   const NAME_A=['Lucky','Sharp','Quiet','Bold','Clever','Swift','Sly','Royal','Wild','Calm','Brave','Sunny','Witty','Cosmic'];
   const NAME_B=['Ace','King','Queen','Jack','Joker','Dealer','Bluffer','Shark','Flush','Spade','Heart','Club','Diamond','Owl'];
+  // names are never typed (nothing players write is shown to others), so no moderation is needed; the server checks this too
+  const NAME_OK=new RegExp(`^(${NAME_A.join('|')})(${NAME_B.join('|')})[1-9][0-9]$`);
+  function randomName(not){const pick=a=>a[Math.floor(Math.random()*a.length)];let n;
+    do{n=pick(NAME_A)+pick(NAME_B)+(10+Math.floor(Math.random()*90))}while(n===not);return n}
   function lbName(){let n=store.get('lbName','');
-    if(!n){const pick=a=>a[Math.floor(Math.random()*a.length)];n=pick(NAME_A)+pick(NAME_B)+(10+Math.floor(Math.random()*90));store.set('lbName',n)}
+    if(!NAME_OK.test(n)){n=randomName();store.set('lbName',n)} // new player, or a name typed before v1.43
     return n}
   async function lbCall(fn,body){
     const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),8000);
@@ -1481,14 +1500,13 @@
       b.textContent=`🏆 #${res.today} today`+(res.today<=3?' · top 3 win a reward!':'');b.onclick=()=>openLb(mode);line.appendChild(b)})
     .then(()=>{if(/Sending/.test(line.textContent))line.textContent=navigator.onLine===false?'🏆 Offline: your score will be sent later':'🏆 Score saved'})}
   function askName(after){
-    $('nameInput').value=lbName();$('nameErr').textContent='';modal('nameModal',true);setTimeout(()=>$('nameInput').focus(),250);
-    $('nameSave').onclick=()=>{const v=$('nameInput').value.replace(/[<>&"'\u0000-\u001f]/g,'').trim();
-      if(v.length<2||v.length>16){$('nameErr').textContent='Use 2 to 16 characters.';return}
+    let v=lbName();$('nameShow').textContent=v;modal('nameModal',true);
+    $('nameShuffle').onclick=()=>{v=randomName(v);$('nameShow').textContent=v;sfx.pick()};
+    $('nameSave').onclick=()=>{
       store.set('lbName',v);modal('nameModal',false);renderLbName();
       if(LB.on)lbCall('set_name',{p_device:deviceId(),p_name:v}).catch(()=>{}).then(()=>{if(after)after()});else if(after)after()};
     $('nameLater').onclick=()=>modal('nameModal',false);
   }
-  $('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('nameSave').click()});
   function renderLbName(){$('lbNameRow').style.display=LB.on?'':'none';$('lbNameBtn').textContent=lbName()}
   $('lbNameBtn').onclick=()=>askName(()=>lbFlush());
   function openLb(mode){if(mode)LB.mode=mode;modal('lbModal',true);renderLb();tickReset()}
